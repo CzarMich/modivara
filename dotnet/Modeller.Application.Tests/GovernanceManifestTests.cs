@@ -5,6 +5,14 @@ static class GovernanceManifestTests
 {
  public static async Task Run(string root,Action<bool,string> check){
   var repository=new SnapshotRepository(Path.Combine(root,"governance-manifest"));repository.Create("bundle","Synthetic bundle","");
+  repository.Create("independent","Independent synthetic project","");
+  Task<JsonObject> same;using(var lease=repository.MutationLease("bundle")){
+   var other=Task.Run(()=>repository.Save("independent","templates/test.oet","independent",new JsonObject(),null));
+   check(other.Wait(TimeSpan.FromSeconds(2)),"qualification lease does not block unrelated project writes");
+   same=Task.Run(()=>repository.Save("bundle","templates/lease.oet","same project",new JsonObject(),null));
+   await Task.Delay(50);check(!same.IsCompleted,"same-project writer waits for qualification lease");
+  }
+  await same;
   var a=repository.Save("bundle","templates/test.oet","not yet valid",new JsonObject(),null);
   var d=repository.Save("bundle","archetypes/dependency.adl","dependency A",new JsonObject(),null);
   var actor=new ModellingIdentity("bundle-author","shared",true,[],false,["modeller"]);using var engine=new StandardsGateway();var service=new ReviewGovernance(repository,actor,engine);
