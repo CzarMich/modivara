@@ -65,6 +65,7 @@ try{
 FhirGroupValidationTests.Run(Check);
     await GovernanceManifestTests.Run(root,Check);
     await GovernanceAssessmentTests.Run(root,Check);
+    await GovernanceTerminologyTests.Run(root,Check);
     await ProjectQualityTests.Run(root,Check);
     FhirTerminologyTests.Run(Check);
     FhirRevisionIdentityTests.Run(Check,root);

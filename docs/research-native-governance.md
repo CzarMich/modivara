@@ -38,3 +38,24 @@ The new v2 executor evaluates real native source/output checks and a versioned r
 Terminology work is derived from actual native model constraints. Selected editions must resolve through a current project catalogue, complete local membership or actual configured-server confirmations. Operator-owned local namespaces are explicit; arbitrary local copies cannot impersonate external terminology authority. Provider and local-namespace policy hashes plus bundled openEHR support terminology are included in bundle identity. Unknown editions, bindings, incomplete expansion, stale anchors or missing assessments remain ineligible with specific reasons. The FHIR catalogue lives in the native FHIR project, not a generic Git mirror. Reserved requirements/catalogue documents are application policy inputs, not FHIR resources.
 
 The v2 qualification predicate is standard-aware rather than requiring openEHR-labelled stages on FHIR reports. Technical eligibility, authenticated reviewer judgement and final clinical approval remain separate. Synthetic WORKFLOW_TEST role decisions establish only the isolated workflow; actual clinical model review and all earlier study outcomes remain unchanged. Current source/runtime test evidence is recorded separately from the prior frozen evaluation.
+
+### Exact cross-resource instance contracts
+
+A project may retain `fhir/validation/group-contracts.json` with schema 1 and
+`contracts`. Each contract names `repeated-observations-v1`, `seriesProfiles`,
+optional `inpatientProfiles`, and `models` with exact path, revision, SHA-256,
+canonical URL and version. The latter must identify stored Observation profiles.
+The ordinary artifact validation action automatically applies matching contracts;
+a single Observation cannot demonstrate repeated measurements or resolved Bundle
+context. Findings include paths, expected content and remediation. Native resource
+conformance is retained separately. Qualification also requires actual synthetic
+instances under `fhir/tests/instances/` covering every contracted profile and runs
+both the native validator and group checks. A stale contract cannot silently use a
+newer model. These explicit contracts do not infer clinical thresholds or suitability.
+
+Required Coding/CodeableConcept fixed or pattern values are checked against the
+bound versioned ValueSet as well as against their CodeSystem. Multiple codings in
+one CodeableConcept are alternatives for required-set membership. Preferred
+bindings are not absolute exclusions. Missing editions and unconfirmed provider
+responses remain incomplete qualification. Synthetic local catalogue checks do
+not establish that an external terminology service was contacted.

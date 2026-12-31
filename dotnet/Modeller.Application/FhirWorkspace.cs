@@ -52,13 +52,31 @@ public sealed class FhirWorkspace(SnapshotRepository repository,StandardsGateway
             var native=await gateway.Fhir("artifact.validate",new JsonObject{["project"]=project.DeepClone(),["content"]=bundle,["profiles"]=new JsonArray(profiles.Select(p=>(JsonNode)p.DeepClone()).ToArray())},tenant,cancellation);
             return new JsonObject{["group"]=group,["native"]=native,["valid"]=group["groupValid"]?.GetValue<bool>()==true&&native["structuralValid"]?.GetValue<bool>()==true,["publicationReady"]=false,["clinicalApproval"]=false,["basis"]="Group assertions and actual native Bundle validation are separate from release qualification and clinical assessment."};
         }
+        if(category=="artifact"&&action=="validate"){
+            var contracts=FhirValidationContracts.Read(repository,id);
+            if(contracts.Count>0){
+                if(args["path"] is JsonValue selectedPath)args["content"]=repository.Artifact(id,ArtifactPath(selectedPath.GetValue<string>()),args["revision"]?.GetValue<string>())["content"]!.DeepClone();
+                var resource=args["content"] is JsonObject value?(JsonObject)value.DeepClone():Parse(Data.Required(args,"content"));
+                var profiles=repository.Artifacts(id).OfType<JsonObject>().Where(a=>S(a,"path").StartsWith("fhir/",StringComparison.Ordinal)&&S(a,"path").EndsWith(".json",StringComparison.Ordinal)).Select(a=>Parse(S(a,"content"))).Where(p=>S(p,"resourceType")=="StructureDefinition").ToArray();
+                var policy=FhirValidationContracts.Apply(resource,args,contracts,profiles);
+                var request=WithProject(args,project);request["content"]=resource.DeepClone();if(S(resource,"resourceType")=="Bundle"&&args["profile"] is JsonValue requested&&profiles.Any(p=>S(p,"url")==requested.GetValue<string>().Split('|')[0]&&S(p,"type")=="Observation"))request.Remove("profile");request["profiles"]=new JsonArray(profiles.Select(p=>(JsonNode)p.DeepClone()).ToArray());
+                var native=await gateway.Fhir("artifact.validate",request,tenant,cancellation);
+                native["groupContracts"]=policy;
+                if(policy["applicable"]?.GetValue<bool>()==true){
+                    native["valid"]=policy["valid"]?.GetValue<bool>()==true&&native["valid"]?.GetValue<bool>()==true;native["groupRequirementsSatisfied"]=policy["valid"]!.DeepClone();native["designCompliant"]=policy["valid"]?.GetValue<bool>()==false?JsonValue.Create(false):null;native["nativeStatus"]=native["status"]?.DeepClone();
+                    if(policy["valid"]?.GetValue<bool>()!=true)native["status"]="FAIL";
+                    native["requirementFindings"]=policy["findings"]!.DeepClone();
+                }
+                return native;
+            }
+        }
         if(category=="artifact"&&action is "get" or "history" or "search" or "save"){
             if(action=="search"){var query=S(args,"query");var items=new JsonArray(repository.Artifacts(id).OfType<JsonObject>().Where(a=>S(a,"path").StartsWith("fhir/",StringComparison.Ordinal)&&a.ToJsonString().Contains(query,StringComparison.OrdinalIgnoreCase)).Select(a=>(JsonNode)a.DeepClone()).ToArray());return new JsonObject{["items"]=items,["total"]=items.Count};}
             var path=ArtifactPath(Data.Required(args,"path"));
             if(action=="get")return repository.Artifact(id,path,args["revision"]?.GetValue<string>());if(action=="history")return new JsonObject{["items"]=repository.History(id,path)};
             var content=Data.Required(args,"content");var representation=S(args,"representation","authored");if(!new[]{"authored","imported","generated","example"}.Contains(representation))throw new ProcessingException("FHIR_REPRESENTATION_INVALID");
             var format=S(args,"format",Path.GetExtension(path).TrimStart('.'));if(!new[]{"json","xml","fsh","yaml","md"}.Contains(format)||format=="xml"&&representation!="imported")throw new ProcessingException("FHIR_FORMAT_UNSUPPORTED");
-            var governanceDocument=path==GovernanceAssessment.ContractPath("FHIR")||path=="fhir/terminology/qualification-lock.json"||path.StartsWith("fhir/terminology/catalogue/",StringComparison.Ordinal);
+            var governanceDocument=path==GovernanceAssessment.ContractPath("FHIR")||path==FhirValidationContracts.Path||path=="fhir/terminology/qualification-lock.json"||path.StartsWith("fhir/terminology/catalogue/",StringComparison.Ordinal);
             if(governanceDocument){
                 if(format!="json"||representation!="authored")throw new ProcessingException("FHIR_GOVERNANCE_DOCUMENT_FORMAT_REQUIRED");
                 var document=Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(content)) as JsonObject??throw new ProcessingException("FHIR_GOVERNANCE_DOCUMENT_INVALID");

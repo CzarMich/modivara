@@ -10,7 +10,7 @@ public static class GovernanceTerminology
     public static async Task<JsonObject> Evaluate(SnapshotRepository repository,JsonObject source,IEnumerable<JsonObject> models,ModellingIdentity actor,RemoteDefinitions remote,CancellationToken cancellation)
     {
         var standard=KnowledgeCorpus.Text(source,"standard","openEHR");var project=S(source,"project");
-        var inventory=new JsonArray();var reports=new JsonArray();var unresolved=new JsonArray();
+        var inventory=new JsonArray();var reports=new JsonArray();var unresolved=new JsonArray();var memberships=new JsonArray();
         void Coding(string system,string code,string version,string? location=null)=>inventory.Add(new JsonObject{["kind"]="code_system",["canonical"]=system,["version"]=version,["code"]=code,["location"]=location});
         void Set(string canonical,string? location=null){var split=canonical.Split('|');inventory.Add(new JsonObject{["kind"]="value_set",["canonical"]=split[0],["version"]=split.Length==2?split[1]:"",["location"]=location});}
         foreach(var model in models){
@@ -23,7 +23,9 @@ public static class GovernanceTerminology
                         foreach(var p in o)Walk(p.Value,location+"/"+p.Key);
                     }else if(n is JsonArray array)for(var i=0;i<array.Count;i++)Walk(array[i],location+"/"+i);
                 }
-                Walk(Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(content)),path);
+                var document=Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(content));
+                Walk(document,path);
+                foreach(var binding in RequiredBindings(document,path))memberships.Add(binding!.DeepClone());
             }else if(path.EndsWith(".opt",StringComparison.Ordinal)){
                 var inspected=XmlTerminologyInspection.Inspect(content,"opt");
                 foreach(var binding in (inspected["existing_bindings"] as JsonArray??[]))unresolved.Add(new JsonObject{["reason"]="EXTERNAL_ONTOLOGY_BINDING_EDITION_REQUIRES_EXPLICIT_QUALIFICATION",["binding"]=binding?.DeepClone()});
@@ -92,12 +94,55 @@ public static class GovernanceTerminology
                         var validated=await external.Execute("terminology_validate_code",new JsonObject{["system"]=canonical,["version"]=version,["code"]=S(item,"code")},cancellation);reports.Add(new JsonObject{["request"]=item.DeepClone(),["result"]=validated.DeepClone()});
                         if(validated["valid"]?.GetValue<bool>()!=true||validated["version_confirmed"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_EXTERNAL_CODE_UNQUALIFIED");
                     }else{
-                        var expanded=await external.Execute("terminology_expand",new JsonObject{["valueSet"]=canonical,["version"]=version,["count"]=1000,["offset"]=0},cancellation);reports.Add(new JsonObject{["request"]=item.DeepClone(),["result"]=expanded.DeepClone()});
+                        var expanded=await external.Execute("terminology_expand",new JsonObject{["valueSet"]=canonical,["version"]=version,["count"]=500,["offset"]=0},cancellation);reports.Add(new JsonObject{["request"]=item.DeepClone(),["result"]=expanded.DeepClone()});
                         if(expanded["version_confirmed"]?.GetValue<bool>()!=true||expanded["page"]?["complete"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_EXTERNAL_VALUESET_CLOSURE_UNCONFIRMED");
                     }
                 }
             }catch(ProcessingException e){unresolved.Add(new JsonObject{["request"]=item.DeepClone(),["reason"]=e.Code});}
         }
+        foreach(var membership in memberships.OfType<JsonObject>()){
+            try{
+                var split=S(membership,"valueSet").Split('|');var canonical=split[0];var version=split.Length==2?split[1]:"";
+                string Edition(string kind,string url,string selected){
+                    if(selected!="")return selected;
+                    var found=pins.OfType<JsonObject>().Where(p=>S(p,"kind")==kind&&S(p,"canonical")==url).ToArray();
+                    if(found.Length!=1)throw new ProcessingException("GOVERNANCE_TERMINOLOGY_EDITION_REQUIRED");
+                    return S(found[0],"version");
+                }
+                version=Edition("value_set",canonical,version);
+                var entry=(JsonObject)await service.Execute("terminology_catalogue_get",new JsonObject{["project"]=project,["kind"]="value_set",["canonical"]=canonical,["version"]=version},cancellation);
+                var local=S((JsonObject)entry["resource"]!,"source")=="local";var accepted=false;var unknown=false;
+                foreach(var coding in ((JsonArray)membership["codings"]!).OfType<JsonObject>()){
+                    var codeVersion=Edition("code_system",S(coding,"system"),S(coding,"version"));
+                    var request=new JsonObject{["project"]=project,["valueSet"]=canonical,["version"]=version,["system"]=S(coding,"system"),["code"]=S(coding,"code"),["codeSystemVersion"]=codeVersion};
+                    var result=local?await service.Execute("terminology_catalogue_validate",request,cancellation):await new FhirTerminology(remote).Execute("terminology_validate_code",request,cancellation);
+                    reports.Add(new JsonObject{["required_binding"]=membership.DeepClone(),["request"]=request.DeepClone(),["result"]=result.DeepClone()});
+                    var confirmed=local||result["versions"]?["value_set"]?["confirmed"]?.GetValue<bool>()==true&&result["versions"]?["code_system"]?["confirmed"]?.GetValue<bool>()==true;
+                    accepted|=result["valid"]?.GetValue<bool>()==true&&confirmed;
+                    unknown|=result["valid"] is null||!confirmed;
+                }
+                if(!accepted)throw new ProcessingException(unknown?"GOVERNANCE_REQUIRED_BINDING_MEMBERSHIP_UNCONFIRMED":"GOVERNANCE_CODE_OUTSIDE_REQUIRED_VALUESET");
+            }catch(ProcessingException e){unresolved.Add(new JsonObject{["required_binding"]=membership.DeepClone(),["reason"]=e.Code});}
+        }
         return new JsonObject{["status"]=unresolved.Count==0?inventory.Count==0&&reports.Count==0?"NOT_APPLICABLE":"PASS":"INCOMPLETE",["reason"]="Derived actual model terminology; exact selected editions and complete membership/provider confirmations required. Clinical suitability is reviewed separately.",["inventory"]=inventory,["reports"]=reports,["unresolved"]=unresolved};
     }
+    public static JsonArray RequiredBindings(JsonNode? document,string path="")
+    {
+        var result=new JsonArray();
+        void Walk(JsonNode? node,string location){
+            if(node is JsonObject element){
+                if(element["binding"] is JsonObject binding&&S(binding,"strength")=="required"&&binding["valueSet"] is JsonValue valueSet){
+                    foreach(var name in new[]{"fixedCoding","patternCoding","fixedCodeableConcept","patternCodeableConcept"}){
+                        if(element[name] is not JsonObject fixedValue)continue;
+                        var codings=name.EndsWith("CodeableConcept",StringComparison.Ordinal)?fixedValue["coding"] as JsonArray??[]:new JsonArray(fixedValue.DeepClone());
+                        var complete=new JsonArray(codings.OfType<JsonObject>().Where(c=>S(c,"system")!=""&&S(c,"code")!="").Select(c=>(JsonNode)c.DeepClone()).ToArray());
+                        if(complete.Count>0)result.Add(new JsonObject{["location"]=location+"/"+name,["valueSet"]=valueSet.DeepClone(),["codings"]=complete});
+                    }
+                }
+                foreach(var item in element)Walk(item.Value,location+"/"+item.Key);
+            }else if(node is JsonArray array)for(var i=0;i<array.Count;i++)Walk(array[i],location+"/"+i);
+        }
+        Walk(document,path);return result;
+    }
+
 }

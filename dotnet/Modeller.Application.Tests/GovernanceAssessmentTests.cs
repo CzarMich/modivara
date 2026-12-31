@@ -6,6 +6,11 @@ static class GovernanceAssessmentTests
 {
     public static async Task Run(string root,Action<bool,string> check)
     {
+        var required=JsonNode.Parse("""{"binding":{"strength":"required","valueSet":"urn:local:set|1"},"fixedCodeableConcept":{"coding":[{"system":"urn:local:code","version":"1","code":"A"},{"system":"urn:local:code","version":"1","code":"B"}]}}""");
+        var bindings=GovernanceTerminology.RequiredBindings(required);
+        check(bindings.Count==1&&((JsonArray)bindings[0]!["codings"]!).Count==2,"required CodeableConcept membership preserves alternative supplied codings");
+        required!["binding"]!["strength"]="preferred";
+        check(GovernanceTerminology.RequiredBindings(required).Count==0,"preferred binding is not treated as an absolute exclusion");
         var repo=new SnapshotRepository(Path.Combine(root,"assessment"));repo.Create("study","Synthetic requirement evidence","");
         var artifact=repo.Save("study","templates/test.json","{\"element\":{\"min\":1}}",new JsonObject(),null);
         var source=new JsonObject{["project"]="study",["path"]=artifact["path"]!.DeepClone(),["revision"]=artifact["revision"]!.DeepClone(),["sha256"]=artifact["sha256"]!.DeepClone()};

@@ -11,5 +11,21 @@ static class FhirGroupValidationTests
   check(FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"explicit group same-subject repeated inpatient positive");
   b["entry"]![3]!["resource"]!["effectiveDateTime"]="2026-01-01T11:00:00+01:00";check(!FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"offset-equivalent timestamps do not create a second instant");
   b["entry"]![3]!["resource"]!["effectiveDateTime"]="2026-01-02T10:00:00Z";b["entry"]![1]!["resource"]!["class"]!["code"]="AMB";check(!FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"explicit inpatient group rejects outpatient encounter");
+  b["entry"]![1]!["resource"]!["class"]!["code"]="IMP";
+  b["entry"]![0]!["resource"]!["id"]="shared";
+  b["entry"]![2]!["resource"]!["subject"]!["reference"]="Patient/shared";
+  check(FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"relative and fullUrl references resolving to one Patient are equivalent");
+  profiles[0]["version"]="1.0";
+  b["entry"]![2]!["resource"]!["meta"]!["profile"]=new JsonArray(url+"|1.0");
+  check(FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"version-qualified profile references match their exact stored edition");
+  b["entry"]![2]!["resource"]!["meta"]!["profile"]=new JsonArray(url+"|2.0");
+  check(!FhirGroupValidation.Check(b,args,profiles)["groupValid"]!.GetValue<bool>(),"wrong profile edition is an explicit group error");
+  var contract=new JsonObject{["contract"]=FhirGroupValidation.Contract,["seriesProfiles"]=new JsonArray(url),["inpatientProfiles"]=new JsonArray()};
+  var applied=FhirValidationContracts.Apply(Observation("2026-01-01T10:00:00Z"),new JsonObject(),new JsonArray(contract),profiles);
+  check(applied["valid"]?.GetValue<bool>()==false&&applied["findings"]![0]!["code"]!.GetValue<string>()=="FHIR_CONTEXT_BUNDLE_REQUIRED","ordinary validation reports missing Bundle context for a contracted individual resource");
+  b["entry"]![2]!["resource"]!["meta"]!["profile"]=new JsonArray(url+"|1.0");
+  applied=FhirValidationContracts.Apply(b,new JsonObject(),new JsonArray(contract.DeepClone()),profiles);
+  check(applied["valid"]?.GetValue<bool>()==true,"ordinary group contract accepts resolved repeated measurement context without an inpatient requirement");
+
  }
 }

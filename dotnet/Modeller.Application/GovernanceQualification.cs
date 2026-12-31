@@ -47,6 +47,30 @@ public static class GovernanceQualification
             }
             Check("profile_inventory",outputs.Length>0,"At least one exact native StructureDefinition required.");
             foreach(var output in outputs){var validated=await Fhir("artifact.validate",new JsonObject{["project"]=config.DeepClone(),["content"]=S(output,"content"),["profiles"]=profiles.DeepClone()});Check("native_validation:"+S(output,"path"),validated?["structuralValid"]?.GetValue<bool>()==true,"Native structural validity is separate from terminology qualification and publication readiness.",true);}
+            var contracts=FhirValidationContracts.Read(repository,project);
+            if(contracts.Count>0){
+                var instances=artifacts.Where(a=>S(a,"path").StartsWith("fhir/tests/instances/",StringComparison.Ordinal)&&S(a,"path").EndsWith(".json",StringComparison.Ordinal)).ToArray();
+                var definitions=outputs.Select(a=>Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(S(a,"content"))) as JsonObject??throw new ProcessingException("FHIR_VALIDATION_CONTRACT_INVALID")).ToArray();
+                var covered=new HashSet<string>(StringComparer.Ordinal);
+                Check("group_instance_inventory",instances.Length>0,"Version-bound cross-resource contracts require actual stored synthetic instance evidence.");
+                foreach(var instance in instances){
+                    var resource=Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(S(instance,"content"))) as JsonObject??throw new ProcessingException("FHIR_VALIDATION_CONTRACT_INVALID");
+                    var grouped=FhirValidationContracts.Apply(resource,new JsonObject(),contracts,definitions);
+                    receipts.Add(new JsonObject{["operation"]="group_instance_validation:"+S(instance,"path"),["report"]=grouped.DeepClone()});
+                    if(grouped["applicable"]?.GetValue<bool>()!=true)continue;
+                    Check("group_instance_validation:"+S(instance,"path"),grouped["valid"]?.GetValue<bool>()==true,"Group context and exact profile editions are checked separately from native instance conformance.",true);
+                    foreach(var contract in ((JsonArray)grouped["checks"]!).OfType<JsonObject>())foreach(var profile in contract["seriesProfiles"] as JsonArray??[])covered.Add(profile!.GetValue<string>());
+                    // Derive coverage from actual declared profiles, never caller assertions.
+                    foreach(var contract in contracts.OfType<JsonObject>())foreach(var url in (JsonArray)contract["seriesProfiles"]!){
+                        var canonical=url!.GetValue<string>();
+                        if((resource["entry"] as JsonArray??[]).OfType<JsonObject>().Any(e=>(e["resource"]?["meta"]?["profile"] as JsonArray??[]).OfType<JsonValue>().Any(v=>v.GetValue<string>().Split('|')[0]==canonical)))covered.Add(canonical);
+                    }
+                    var native=await Fhir("artifact.validate",new JsonObject{["project"]=config.DeepClone(),["content"]=S(instance,"content"),["profiles"]=profiles.DeepClone()});
+                    Check("native_instance_validation:"+S(instance,"path"),native?["structuralValid"]?.GetValue<bool>()==true,"Actual HL7 Validator instance result retained alongside cross-resource findings.",true);
+                }
+                Check("group_instance_coverage",contracts.OfType<JsonObject>().SelectMany(c=>((JsonArray)c["seriesProfiles"]!).Select(p=>p!.GetValue<string>())).All(covered.Contains),"Every contracted series profile requires a submitted instance; native SD validation alone is insufficient.");
+            }
+
         }else{
             var deps=new JsonArray(artifacts.Where(a=>S(a,"path").StartsWith("archetypes/",StringComparison.Ordinal)&&S(a,"path").EndsWith(".adl",StringComparison.Ordinal)).Select(a=>(JsonNode)new JsonObject{["identifier"]=Path.GetFileNameWithoutExtension(S(a,"path")),["content"]=S(a,"content")}).ToArray());
             if(path.EndsWith(".oet",StringComparison.Ordinal)){
