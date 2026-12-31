@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bind native engine endpoint configuration and operator deployment identity pins into exact governance manifests.
+
 - Keep native conformance outcomes distinct from missing or failed group-design evidence; overall release eligibility still requires both.
 
 - Apply exact version-bound FHIR group contracts during ordinary validation and qualification, with missing-context reasons and separate native outcomes.

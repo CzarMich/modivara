@@ -86,3 +86,5 @@ profiles remain included. Explicit caller-supplied contexts remain visible nativ
 validation inputs and do not assert governed eligibility.
 
 Application-level group failures and absent group examples remain blocking qualification findings, but do not change a successful native-conformance result into a native failure. The overall qualification still requires every mandatory check to pass; a native pass alone cannot grant release eligibility.
+
+The manifest also binds the configured native-engine endpoints and an optional operator-controlled `GOVERNANCE_NATIVE_TOOLCHAIN_IDENTITY` deployment pin. Deployments should set the latter from their immutable native image/JAR/dependency identities and update it whenever a native toolchain changes. It is never a modelling-tool argument or caller success flag. A changed endpoint or deployment pin makes existing registered bundles historical. This configuration binding does not claim remote live binary attestation: replacing a service behind an unchanged URL without updating its deployment pin remains outside this application-level guarantee.

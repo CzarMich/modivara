@@ -21,6 +21,14 @@ static class GovernanceManifestTests
   repository.Save("bundle","archetypes/dependency.adl","dependency B",new JsonObject(),d["revision"]!.GetValue<string>());
   using var ledger=new AuditLedger();var stale=service.View(ledger,first["subject"]!.GetValue<string>());check(stale["current_source"]?.GetValue<bool>()==true&&stale["current_bundle"]?.GetValue<bool>()==false,"same source with changed dependency becomes stale");
   try{await service.Execute("governance_request_review",new JsonObject{["subject"]=first["subject"]!.DeepClone(),["expectedSequence"]=first["sequence"]!.DeepClone(),["comment"]="Must reject stale bundle"},CancellationToken.None);throw new Exception("stale bundle accepted");}catch(ProcessingException e){check(e.Code=="GOVERNANCE_BUNDLE_CHANGED","stale bundle cannot advance review");}
+  var endpoint=Environment.GetEnvironmentVariable("OPENEHR_ENGINE_URL");var pin=Environment.GetEnvironmentVariable("GOVERNANCE_NATIVE_TOOLCHAIN_IDENTITY");
+  var currentManifest=GovernanceQualification.Digest(GovernanceQualification.Manifest(repository,"bundle","openEHR"));
+  try{
+   Environment.SetEnvironmentVariable("OPENEHR_ENGINE_URL","https://engine.example.invalid/changed");
+   check(GovernanceQualification.Digest(GovernanceQualification.Manifest(repository,"bundle","openEHR"))!=currentManifest,"native engine endpoint/configuration changes invalidate existing manifests");
+   Environment.SetEnvironmentVariable("OPENEHR_ENGINE_URL",endpoint);Environment.SetEnvironmentVariable("GOVERNANCE_NATIVE_TOOLCHAIN_IDENTITY","UNIT_FIXTURE changed operator deployment pin");
+   check(GovernanceQualification.Digest(GovernanceQualification.Manifest(repository,"bundle","openEHR"))!=currentManifest,"operator toolchain deployment pin changes invalidate existing manifests");
+  }finally{Environment.SetEnvironmentVariable("OPENEHR_ENGINE_URL",endpoint);Environment.SetEnvironmentVariable("GOVERNANCE_NATIVE_TOOLCHAIN_IDENTITY",pin);}
   var second=await service.Execute("governance_prepare",args,CancellationToken.None);check(second["subject"]!.GetValue<string>()!=first["subject"]!.GetValue<string>(),"same source new dependencies has distinct registration identity");
   check(service.View(ledger,first["subject"]!.GetValue<string>())["sequence"]?.GetValue<int>()==1,"denied stale request leaves decisions unchanged");
  }
