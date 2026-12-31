@@ -42,7 +42,27 @@ public sealed class ReviewGovernance
         return Transition(ledger,id,expected,name=="governance_request_review"?"REVIEW_REQUESTED":name=="governance_reopen_draft"?"DRAFT":throw new ProcessingException("GOVERNANCE_OPERATION_UNSUPPORTED"),S(args,"comment"),null);
     }
     public JsonObject HumanTransition(string subject,int expected,string state,string comment,string? digest){Enabled();using var ledger=new AuditLedger();return Transition(ledger,subject,expected,state,comment,digest);}
-    private JsonObject Transition(AuditLedger ledger,string subject,int expected,string to,string comment,string? digest){Comment(comment);var initial=View(ledger,subject);using var revisionLease=Repository((JsonObject)initial["source"]!).MutationLease();var view=View(ledger,subject);var source=(JsonObject)view["source"]!;actor.Write(S(source,"project"));if(view["sequence"]!.GetValue<int>()!=expected)throw new ProcessingException("GOVERNANCE_REVISION_CONFLICT");if(to!="DEPRECATED"&&view["current_bundle"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_BUNDLE_CHANGED");Policy(view,to,digest,true);if(to!="DEPRECATED"&&view["current_source"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_SOURCE_CHANGED");ledger.Append(actor.Tenant,subject,expected,new JsonObject{["type"]="TRANSITION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=to,["comment"]=comment,["validation_digest"]=view["validation_digest"]?.DeepClone()});return View(ledger,subject);}
+    private JsonObject Transition(AuditLedger ledger,string subject,int expected,string to,string comment,string? digest){
+        Comment(comment);
+        var initial=View(ledger,subject);
+        using var revisionLease=Repository((JsonObject)initial["source"]!).MutationLease();
+        var view=View(ledger,subject);var source=(JsonObject)view["source"]!;
+        try{
+            actor.Write(S(source,"project"));
+            if(view["sequence"]!.GetValue<int>()!=expected)throw new ProcessingException("GOVERNANCE_REVISION_CONFLICT");
+            if(to!="DEPRECATED"&&view["current_bundle"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_BUNDLE_CHANGED");
+            Policy(view,to,digest,true);
+            if(to!="DEPRECATED"&&view["current_source"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_SOURCE_CHANGED");
+            ledger.Append(actor.Tenant,subject,expected,new JsonObject{["type"]="TRANSITION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=to,["comment"]=comment,["validation_digest"]=view["validation_digest"]?.DeepClone()});
+        }catch(ProcessingException error){
+            // A separate immutable stream records the refusal without advancing the
+            // model's decision sequence or retaining comments, credentials or payloads.
+            var denial=Data.Hash("governance-denial:"+Guid.NewGuid());
+            ledger.Append(actor.Tenant,denial,0,new JsonObject{["type"]="DENIAL",["project"]=S(source,"project"),["source_subject"]=subject,["source_manifest_sha256"]=view["manifest_sha256"]?.DeepClone(),["actor"]=Imports.Actor(actor),["requested_state"]=to,["reason"]=error.Code});
+            throw;
+        }
+        return View(ledger,subject);
+    }
     private void Policy(JsonObject view,string to,string? digest,bool confirm){if(!Transitions.GetValueOrDefault(S(view,"state"),[]).Contains(to))throw new ProcessingException("GOVERNANCE_INVALID_TRANSITION");actor.Write(S((JsonObject)view["source"]!,"project"));if(to is "REVIEWED" or "CHANGES_REQUESTED" or "APPROVED" or "PUBLISHED" or "DEPRECATED"){
             var role=to=="APPROVED"?"approver":to is "PUBLISHED" or "DEPRECATED"?"publisher":"reviewer";if(!actor.Human||actor.Id==S(view,"author")||!(actor.Roles??[]).Contains(role))throw new ProcessingException("GOVERNANCE_INDEPENDENT_HUMAN_REQUIRED");
         }else if(!(actor.Roles??[]).Contains("modeller"))throw new ProcessingException("GOVERNANCE_MODELLER_REQUIRED");

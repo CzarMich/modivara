@@ -651,3 +651,5 @@ Initial public release.
 - Unit tests and static-analysis configuration.
 - Makefile, Dockerfile and docker-compose setup for local development.
 - Documentation and contribution guidelines.
+
+- Audit denied governance decisions separately and distinguish invalid native evidence from incomplete release prerequisites.

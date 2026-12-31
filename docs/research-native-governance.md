@@ -17,3 +17,5 @@ The executor calls actual private native services with server-loaded source/depe
 ## Designer OET metadata
 
 The bounded legacy importer accepts schema-defined `description/other_details` and typed `integrity_checks`. Description key/value metadata is preserved in OPT description metadata. Integrity records are retained verbatim in source plus explicit build actions marked `OET_SOURCE_INTEGRITY_UNVERIFIED`; dependency SHA-256 remains the authoritative transport identity. A supplied legacy checksum is not an approval or a substituted dependency hash. Unknown metadata structure, duplicate identifiers/keys and missing archetype dependencies fail closed. No clinical constraint is stripped to accept a Designer export.
+
+Rejected protected transitions produce a separate immutable DENIAL audit stream with actor, reason, requested state and source manifest reference. The model decision sequence remains unchanged. Full native reports live in private content-addressed receipt files; bounded ledger events retain their raw receipt hash and exact manifest reference. This avoids silently truncating native reports at the ledger event size limit.
