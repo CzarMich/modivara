@@ -5,6 +5,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LegacyTemplateCompilerTest {
+    @Test void acceptsDesignerMetadataWithoutTrustingChecksumClaims() throws Exception {
+        String oet = NativeEngineTest.fixture("legacy/nested.oet");
+        String metadata = "<other_details><item><key>source-version</key><value>1.0</value></item></other_details>";
+        oet = oet.replace("  <definition", "<description><lifecycle_state>Initial</lifecycle_state>" + metadata + "</description>  <definition");
+        String integrity = "<integrity_checks xsi:type=\"ArchetypeIntegrity\" archetype_id=\"openEHR-EHR-COMPOSITION.engine_fixture.v1\"><digest id=\"MD5-CAM-1.0.1\">unverified-source-claim</digest></integrity_checks>";
+        oet = oet.replace("</template>", integrity + "</template>");
+        var result = new LegacyTemplateCompiler().compile(oet, dependencies());
+        LegacyOptWriterTest.schema(result.content());
+        assertTrue(result.content().contains("source-version"));
+        assertTrue(result.actions().stream().anyMatch(a -> "OET_SOURCE_INTEGRITY_UNVERIFIED".equals(a.get("code"))));
+        rejected("ENGINE_DEPENDENCY_MISSING", oet.replace("archetype_id=\"openEHR-EHR-COMPOSITION.engine_fixture.v1\"><digest", "archetype_id=\"openEHR-EHR-COMPOSITION.missing.v1\"><digest"), dependencies());
+        rejected("ENGINE_OET_SCHEMA_INVALID", oet.replace("<digest id=", "<digest unexpected=\"yes\" id="), dependencies());
+    }
     @Test void compiledTemplateCanGenerateWebTemplateForForms() throws Exception {
         var result = new LegacyTemplateCompiler().compile(NativeEngineTest.fixture("legacy/nested.oet"), dependencies());
         var document = (org.openehr.schemas.v1.TemplateDocument) org.openehr.schemas.v1.TemplateDocument.type.getTypeSystem().parse(
