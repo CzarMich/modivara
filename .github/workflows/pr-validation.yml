@@ -1,0 +1,139 @@
+name: PR validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the browser package with its embedded C# runtime and OET schema
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: chat/Dockerfile
+          target: reviews
+          push: false
+          cache-from: type=gha,scope=browser-package
+          cache-to: type=gha,mode=max,scope=browser-package
+  dev-delivery-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Dev deployment boundaries
+        run: |
+          bash -n scripts/deploy-fhir-dev.sh
+          python3 scripts/test-fhir-dev-delivery.py
+          bash -n scripts/deploy-fhir-prod.sh
+          python3 scripts/test-fhir-production-delivery.py
+          python3 scripts/test-fhir-gitops-promotion.py
+          bash -n scripts/promote-fhir-gitops.sh
+          python3 tests/production/java-memory-guard.test.py
+          bash -n scripts/fhir-prod-nginx.sh
+          python3 tests/production/nginx-delivery.test.py
+      - name: Verify proxy runtime log privacy using synthetic requests
+        run: python3 scripts/test-proxy-log-privacy.py --base-image
+  fhir-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: npm
+          cache-dependency-path: fhir/package-lock.json
+      - run: npm ci --prefix fhir --ignore-scripts --no-audit
+      - run: npm --prefix fhir test
+      - name: Build the private FHIR toolchain
+        run: docker build -f fhir/Dockerfile -t fhir-engine-ci .
+      - name: Verify real compilation and accepted/rejected synthetic examples
+        run: |
+          mkdir -p fhir/acceptance-export
+          chmod 777 fhir/acceptance-export
+          # This hosted, one-shot CLI has no listener; use runner DNS for the
+          # authoritative package download rather than Docker bridge DNS.
+          docker run --rm --network host --memory=3g --cpus=2 -e FHIR_ACCEPTANCE_EXPORT=/evidence \
+            -v "$PWD/fhir/acceptance-export:/evidence" fhir-engine-ci node test/acceptance.mjs
+      - name: Preserve FHIR validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fhir-engine-acceptance
+          path: fhir/acceptance-export/
+          if-no-files-found: warn
+  modelling-runtime:
+    uses: ./.github/workflows/dotnet-migration.yml
+
+  specification:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify requirement and implementation traceability
+        run: |
+          python3 scripts/spec-check.py
+          python3 scripts/spec-check-test.py
+
+  browser-chat:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - run: npm ci --prefix chat --ignore-scripts --no-audit
+      - run: npm --prefix chat run check:format
+      - run: npm --prefix chat test
+      - run: npx playwright install --with-deps chromium
+        working-directory: chat
+      - run: npm --prefix chat run test:browser
+      - name: Optional dependency scan (deferred unless explicitly enabled)
+        if: vars.MODELLER_RUN_SECURITY_VALIDATION == 'true'
+        run: npm audit --prefix chat
+      - name: Preserve browser verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelling-browser-evidence
+          path: chat/test-results/
+          if-no-files-found: ignore
+
+  studio-gateway:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the packaged private studio gateway
+        run: python3 scripts/test-studio-ingress.py --image caddy:2-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+
+  oet-compiler:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: engine/pom.xml
+      - name: Verify the native compiler and published OET schema
+        run: mvn -B -ntp -f engine/pom.xml verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - run: npm ci --prefix chat --ignore-scripts --no-audit
+      - name: Build the private studio adapter with the pinned SDK
+        run: |
+          docker run --rm -v "$PWD:/repo" -v "$RUNNER_TEMP/studio-nuget:/root/.nuget/packages" -w /repo/dotnet mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d dotnet build Modeller.Mcp -c Release -p:NuGetAudit=false -p:RestoreLockedMode=true
+      - name: Verify signed browser source saves and real native form tests
+        run: |
+          python3 dotnet/tests/studio-contracts.py --sdk-image mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d --classpath "$PWD/engine/target/classes:$PWD/engine/target/lib/*"

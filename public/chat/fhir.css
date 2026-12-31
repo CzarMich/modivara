@@ -1,0 +1,229 @@
+.fhir-panel {
+    max-width: 1440px;
+}
+.fhir-toolbar,
+.fhir-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+.fhir-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    margin: 0.7rem 0;
+    min-width: 0;
+}
+.fhir-panel input,
+.fhir-panel select,
+.fhir-panel textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--border, #cad4c9);
+    border-radius: 6px;
+    padding: 0.65rem 0.75rem;
+    background: var(--surface, #fff);
+    color: var(--text, #172b4d);
+    font: inherit;
+    font-weight: 400;
+}
+.fhir-panel textarea {
+    resize: vertical;
+}
+.fhir-panel fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+.fhir-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+.fhir-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #dbe3d7);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin: 1.25rem 0;
+    min-width: 0;
+}
+.fhir-card h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.15rem;
+}
+.fhir-card summary {
+    cursor: pointer;
+    padding: 0.35rem 0;
+    font-weight: 600;
+}
+.fhir-source,
+.fhir-output {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+    font-size: 0.8rem !important;
+    line-height: 1.6;
+}
+.fhir-output {
+    background: var(--ui-canvas);
+    color: var(--ui-ink);
+    padding: 1rem;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: auto;
+    max-height: 34rem;
+    max-width: 100%;
+}
+.fhir-output:empty {
+    display: none;
+}
+.fhir-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 0.8rem;
+}
+.fhir-result-card {
+    border: 1px solid var(--border, #dbe3d7);
+    border-radius: 6px;
+    padding: 0.85rem;
+    font-size: 0.85rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.fhir-metadata {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) minmax(0, 4fr);
+    gap: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+.fhir-metadata dt {
+    font-weight: 600;
+}
+.fhir-metadata dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.fhir-table-scroll {
+    width: 100%;
+    overflow: auto;
+}
+.fhir-table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+.fhir-table-scroll th,
+.fhir-table-scroll td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem;
+    border-bottom: 1px solid #dbe3d7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+#fhir-confirm-dialog {
+    width: min(52rem, calc(100vw - 2rem));
+    max-height: 90vh;
+    overflow: auto;
+    border: 1px solid #cad4c9;
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+#fhir-confirm-dialog::backdrop {
+    background: rgb(12 31 52 / 45%);
+}
+@media (max-width: 900px) {
+    .fhir-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .fhir-grid {
+        grid-template-columns: 1fr;
+    }
+    .fhir-toolbar > * {
+        width: 100%;
+    }
+    .fhir-card {
+        padding: 0.85rem;
+    }
+    .fhir-metadata {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+    .fhir-metadata dd {
+        margin-bottom: 0.55rem;
+    }
+}
+
+/* Read-only artifact representations share the workspace palette. */
+.fhir-view-tabs,
+.fhir-view-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+}
+.fhir-view-tabs button {
+    background: transparent;
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+.fhir-view-tabs button[aria-selected="true"] {
+    background: var(--ui-primary-soft);
+    border-color: var(--ui-control-border);
+}
+.fhir-view-toolbar input {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+.fhir-outline {
+    list-style: none;
+    margin: 0;
+    padding-inline-start: 1rem;
+}
+.fhir-outline > li {
+    padding-block: 0.3rem;
+}
+.fhir-outline summary {
+    padding-block: 0.45rem;
+    cursor: pointer;
+    color: var(--ui-ink);
+}
+.fhir-outline summary > * {
+    margin-inline-end: 0.6rem;
+}
+.fhir-type-badge {
+    display: inline-flex;
+    min-width: 2rem;
+    justify-content: center;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--ui-control-border);
+    border-radius: 0.25rem;
+    font: 600 0.75rem var(--ui-mono);
+    background: var(--ui-primary-soft);
+}
+.fhir-cardinality {
+    font-family: var(--ui-mono);
+}
+.fhir-element-description {
+    color: var(--ui-muted);
+}
+#fhir-artifact-inspector [role="tabpanel"] {
+    max-height: 36rem;
+    overflow: auto;
+    padding: 0.25rem;
+}
+.fhir-table-scroll caption {
+    text-align: left;
+    font-weight: 600;
+    color: var(--ui-ink);
+    padding-block: 0.5rem;
+}

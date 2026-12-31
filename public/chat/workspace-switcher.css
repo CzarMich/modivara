@@ -1,0 +1,89 @@
+/* Shared platform navigation; links keep native navigation and history behaviour. */
+.workspace-switcher,
+.application-titlebar .workspace-switcher {
+    --switch-ink: #354e43;
+    --switch-line: #b7ccc0;
+    --switch-hover: #edf5f0;
+    --switch-active: #e5f1ea;
+    --switch-accent: #1d5e49;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+}
+.workspace-switcher a,
+.application-titlebar .workspace-switcher a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 14px;
+    border: 1px solid var(--switch-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--switch-ink);
+    box-shadow: none;
+    font:
+        600 13px/1.35 Inter,
+        "Segoe UI",
+        system-ui,
+        sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+.workspace-switcher a:hover,
+.application-titlebar .workspace-switcher a:hover {
+    background: var(--switch-hover);
+    border-color: var(--switch-accent);
+    color: var(--switch-accent);
+}
+.workspace-switcher a[aria-current="page"],
+.application-titlebar .workspace-switcher a[aria-current="page"] {
+    background: var(--switch-active);
+    border-color: var(--switch-accent);
+    color: var(--switch-accent);
+    font-weight: 700;
+    box-shadow: none;
+}
+.workspace-switcher a:focus-visible,
+.application-titlebar .workspace-switcher a:focus-visible {
+    outline: 2px solid var(--switch-accent);
+    outline-offset: 3px;
+}
+html[data-theme="dark"] .workspace-switcher,
+html[data-theme="dark"] .application-titlebar .workspace-switcher {
+    --switch-ink: #d3e6dc;
+    --switch-line: #648274;
+    --switch-hover: #294c3d;
+    --switch-active: #254c3b;
+    --switch-accent: #b2e3ca;
+    background: transparent;
+}
+html[data-theme="dark"] .workspace-switcher a,
+html[data-theme="dark"] .application-titlebar .workspace-switcher a {
+    color: var(--switch-ink);
+}
+html[data-theme="dark"] .workspace-switcher a[aria-current="page"],
+html[data-theme="dark"] .application-titlebar .workspace-switcher a[aria-current="page"] {
+    background: var(--switch-active);
+    color: var(--switch-accent);
+    border-color: var(--switch-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+    .workspace-switcher a,
+    .application-titlebar .workspace-switcher a {
+        transition: none;
+    }
+}

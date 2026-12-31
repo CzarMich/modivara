@@ -1,0 +1,7 @@
+{
+  "command": "python3 scripts/spec-check.py",
+  "exit_code": 0,
+  "stdout": "Requirement identifiers, implementation/test paths, ADRs and matrix are consistent.\n",
+  "stderr": "",
+  "native_runtime_replay": "NOT_EXECUTED; frozen original study evidence separate"
+}

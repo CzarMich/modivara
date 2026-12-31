@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <script src="/chat/appearance.js"></script>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Organisation and team · Modivara</title>
+        <link rel="icon" href="/chat/favicon.svg" />
+        <link rel="stylesheet" href="/chat/organisations.css" />
+        <link rel="stylesheet" href="/chat/workspace-switcher.css" />
+        <script src="/chat/organisations.js" type="module"></script>
+    </head>
+    <body>
+        <header>
+            <a class="brand" href="/chat/">Modivara</a><span>An openEHR and FHIR Clinical Modelling platform</span>
+            <nav class="workspace-switcher" aria-label="Platform workspaces">
+                <a href="/chat/">Modelling</a><a href="/chat/organisations/" aria-current="page">Organisation</a>
+            </nav>
+        </header>
+        <main>
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">WORKSPACE ACCESS</p>
+                    <h1>Organisation and team</h1>
+                    <p>Choose your workspace, manage membership and invite colleagues.</p>
+                </div>
+                <nav id="account-entry" class="actions" aria-label="Account access" hidden>
+                    <a id="register" href="/chat/auth/register?workspace=organisations"
+                        ><strong>Create your account</strong></a
+                    >
+                    <a id="signin" href="/chat/auth/login?workspace=organisations">Already registered? Sign in</a>
+                </nav>
+            </div>
+            <div id="notice" role="status" aria-live="polite"></div>
+            <div id="signed-in" hidden>
+                <nav id="tabs" aria-label="Organisation views">
+                    <button type="button" data-tab="workspaces" aria-pressed="true">Workspaces</button
+                    ><button type="button" data-tab="team" aria-pressed="false">Team</button
+                    ><button type="button" data-tab="platform" aria-pressed="false" hidden>
+                        Platform administration
+                    </button>
+                </nav>
+                <section id="workspaces">
+                    <h2>Your workspaces</h2>
+                    <div id="workspace-list"></div>
+                    <h2 id="domain-suggestions-title">Organisations with your email domain</h2>
+                    <p id="domain-suggestions-hint">
+                        A matching domain suggests a team. Joining requires approval; you can also create a separate
+                        organisation.
+                    </p>
+                    <div id="suggestions"></div>
+                    <form id="create">
+                        <h2>Create an organisation</h2>
+                        <label
+                            >Organisation name<input
+                                name="name"
+                                required
+                                minlength="2"
+                                maxlength="160"
+                                autocomplete="organization" /></label
+                        ><button>Create organisation</button>
+                    </form>
+                </section>
+                <section id="team" hidden>
+                    <label>Manage organisation<select id="team-selection"></select></label>
+                    <div id="team-content"></div>
+                </section>
+                <section id="platform" hidden>
+                    <h2>Organisations on this platform</h2>
+                    <p>
+                        Platform-owner roles are assigned in Keycloak. Suspending an organisation stops workspace access
+                        for all its members and retains its saved work.
+                    </p>
+                    <div id="platform-list"></div>
+                    <form id="invite-organisation">
+                        <h2>Invite an organisation</h2>
+                        <p>
+                            The verified recipient becomes its first organisation admin. You receive no workspace
+                            membership.
+                        </p>
+                        <label
+                            >Invited organisation name<input
+                                name="name"
+                                required
+                                minlength="2"
+                                maxlength="160"
+                                autocomplete="organization"
+                        /></label>
+                        <label
+                            >First administrator email<input name="email" type="email" required autocomplete="email"
+                        /></label>
+                        <button>Create organisation invitation</button>
+                    </form>
+                    <div id="organisation-invitation-result" aria-live="polite"></div>
+                    <h2>Organisation invitations</h2>
+                    <div id="organisation-invitations"></div>
+                    <form id="domain-block">
+                        <h2>Email domain access</h2>
+                        <p>An explicit domain block applies across organisations.</p>
+                        <label>Domain<input name="domain" required placeholder="example.org" /></label
+                        ><label>Reason<input name="reason" required minlength="3" maxlength="700" /></label
+                        ><button>Block domain</button>
+                    </form>
+                    <div id="blocked-domains"></div>
+                </section>
+            </div>
+        </main>
+        <dialog id="decision">
+            <form method="dialog">
+                <h2 id="decision-title"></h2>
+                <label>Reason<input id="decision-reason" required minlength="3" maxlength="700" /></label>
+                <div class="actions">
+                    <button value="cancel" formnovalidate>Cancel</button><button value="confirm">Confirm</button>
+                </div>
+            </form>
+        </dialog>
+    </body>
+</html>

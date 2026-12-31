@@ -1,0 +1,1348 @@
+{
+    "schema": "modeller-studio-native-browser-fixture/1",
+    "generated_archetypes": {
+        "COMPOSITION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-COMPOSITION.studio_composition.v0.adl",
+            "identifier": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+            "uid": "3b1209e8-0ff8-4ee7-85e7-afa0b803f696",
+            "sha256": "09af6ee6993a21b23776407693c7a34b9c14f181b124e39f727d7642fa8f394c",
+            "content": "archetype (adl_version=1.4; uid=3b1209e8-0ff8-4ee7-85e7-afa0b803f696)\n    openEHR-EHR-COMPOSITION.studio_composition.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    COMPOSITION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft COMPOSITION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "09af6ee6993a21b23776407693c7a34b9c14f181b124e39f727d7642fa8f394c",
+                "engine": {
+                    "aql": "2.35.0",
+                    "adapter": "1.3.0",
+                    "archie": "3.20.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "COMPOSITION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft COMPOSITION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft COMPOSITION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft COMPOSITION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "rm_structure_profile": "PASS",
+                    "clinical_review": "NOT_EXECUTED",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "declared_language_release_qualification": "NOT_EXECUTED"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "SECTION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-SECTION.studio_section.v0.adl",
+            "identifier": "openEHR-EHR-SECTION.studio_section.v0",
+            "uid": "c7636e02-6e53-4979-97bc-d6cc434b708b",
+            "sha256": "cfbdd4c43e7f5bfb055ebc8491e9d1105be6673c2ab283a9bee09eb4207acb6a",
+            "content": "archetype (adl_version=1.4; uid=c7636e02-6e53-4979-97bc-d6cc434b708b)\n    openEHR-EHR-SECTION.studio_section.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    SECTION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft SECTION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "cfbdd4c43e7f5bfb055ebc8491e9d1105be6673c2ab283a9bee09eb4207acb6a",
+                "engine": {
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0",
+                    "aql": "2.35.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-SECTION.studio_section.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "SECTION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-SECTION.studio_section.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft SECTION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft SECTION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft SECTION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "OBSERVATION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-OBSERVATION.studio_observation.v0.adl",
+            "identifier": "openEHR-EHR-OBSERVATION.studio_observation.v0",
+            "uid": "24aa77c0-8d6c-4d58-b3cf-eec2f4b701c4",
+            "sha256": "5668833df6c813131f348e98a73aa04a852f396933dc21c14bbcc1fb54201c0c",
+            "content": "archetype (adl_version=1.4; uid=24aa77c0-8d6c-4d58-b3cf-eec2f4b701c4)\n    openEHR-EHR-OBSERVATION.studio_observation.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    OBSERVATION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft OBSERVATION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "5668833df6c813131f348e98a73aa04a852f396933dc21c14bbcc1fb54201c0c",
+                "engine": {
+                    "aql": "2.35.0",
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-OBSERVATION.studio_observation.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "OBSERVATION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-OBSERVATION.studio_observation.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft OBSERVATION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft OBSERVATION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft OBSERVATION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS",
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "EVALUATION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-EVALUATION.studio_evaluation.v0.adl",
+            "identifier": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+            "uid": "3ace057c-5c8e-4e0b-b287-b91608bed9a1",
+            "sha256": "6cc33b6aa8ffd3d74650008944cefab730a0015eb405e64406b922036f7c8f25",
+            "content": "archetype (adl_version=1.4; uid=3ace057c-5c8e-4e0b-b287-b91608bed9a1)\n    openEHR-EHR-EVALUATION.studio_evaluation.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    EVALUATION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft EVALUATION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "6cc33b6aa8ffd3d74650008944cefab730a0015eb405e64406b922036f7c8f25",
+                "engine": {
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0",
+                    "aql": "2.35.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "EVALUATION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft EVALUATION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft EVALUATION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft EVALUATION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "INSTRUCTION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-INSTRUCTION.studio_instruction.v0.adl",
+            "identifier": "openEHR-EHR-INSTRUCTION.studio_instruction.v0",
+            "uid": "6a25d4e3-77e0-4552-9793-227eccee9757",
+            "sha256": "c2d36d0ea1054002a657f492ceeeb6942f17279595f2e0aca74d1e90fa9421be",
+            "content": "archetype (adl_version=1.4; uid=6a25d4e3-77e0-4552-9793-227eccee9757)\n    openEHR-EHR-INSTRUCTION.studio_instruction.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    INSTRUCTION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft INSTRUCTION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "c2d36d0ea1054002a657f492ceeeb6942f17279595f2e0aca74d1e90fa9421be",
+                "engine": {
+                    "archie": "3.20.0",
+                    "aql": "2.35.0",
+                    "adapter": "1.3.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-INSTRUCTION.studio_instruction.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "INSTRUCTION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-INSTRUCTION.studio_instruction.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft INSTRUCTION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft INSTRUCTION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft INSTRUCTION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "adl14_parse": "PASS",
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS",
+                    "clinical_review": "NOT_EXECUTED",
+                    "full_aom_semantics": "NOT_EXECUTED"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "ACTION": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-ACTION.studio_action.v0.adl",
+            "identifier": "openEHR-EHR-ACTION.studio_action.v0",
+            "uid": "f0ad7dcf-be7f-4342-a0dc-f4ea5d13fca9",
+            "sha256": "32bcaab7d4f16286914fde50a21e6795d77d698cfa46bdc7880f69d71622b636",
+            "content": "archetype (adl_version=1.4; uid=f0ad7dcf-be7f-4342-a0dc-f4ea5d13fca9)\n    openEHR-EHR-ACTION.studio_action.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    ACTION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft ACTION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "32bcaab7d4f16286914fde50a21e6795d77d698cfa46bdc7880f69d71622b636",
+                "engine": {
+                    "aql": "2.35.0",
+                    "adapter": "1.3.0",
+                    "archie": "3.20.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-ACTION.studio_action.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "ACTION",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-ACTION.studio_action.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft ACTION"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ACTION"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ACTION"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "rm_structure_profile": "PASS",
+                    "clinical_review": "NOT_EXECUTED",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "declared_language_release_qualification": "NOT_EXECUTED"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "ADMIN_ENTRY": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-ADMIN_ENTRY.studio_admin_entry.v0.adl",
+            "identifier": "openEHR-EHR-ADMIN_ENTRY.studio_admin_entry.v0",
+            "uid": "1f29e18f-5277-4c7b-8d1c-157df405776d",
+            "sha256": "948db379af559e91f62f897acf559b09fd88aeb0e0a178c2749aae15225a0295",
+            "content": "archetype (adl_version=1.4; uid=1f29e18f-5277-4c7b-8d1c-157df405776d)\n    openEHR-EHR-ADMIN_ENTRY.studio_admin_entry.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    ADMIN_ENTRY[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft ADMIN_ENTRY\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "948db379af559e91f62f897acf559b09fd88aeb0e0a178c2749aae15225a0295",
+                "engine": {
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0",
+                    "aql": "2.35.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-ADMIN_ENTRY.studio_admin_entry.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "ADMIN_ENTRY",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-ADMIN_ENTRY.studio_admin_entry.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft ADMIN_ENTRY"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ADMIN_ENTRY"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ADMIN_ENTRY"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "CLUSTER": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-CLUSTER.studio_cluster.v0.adl",
+            "identifier": "openEHR-EHR-CLUSTER.studio_cluster.v0",
+            "uid": "a2183933-5a31-4e1a-a959-d71987f800ad",
+            "sha256": "80750d35b703a74e6738328f4bd9a474f297bfc9cc067602f4bde428366504f1",
+            "content": "archetype (adl_version=1.4; uid=a2183933-5a31-4e1a-a959-d71987f800ad)\n    openEHR-EHR-CLUSTER.studio_cluster.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    CLUSTER[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft CLUSTER\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "80750d35b703a74e6738328f4bd9a474f297bfc9cc067602f4bde428366504f1",
+                "engine": {
+                    "aql": "2.35.0",
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-CLUSTER.studio_cluster.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "CLUSTER",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-CLUSTER.studio_cluster.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft CLUSTER"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft CLUSTER"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft CLUSTER"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS",
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        },
+        "ELEMENT": {
+            "format": "adl2",
+            "filename": "openEHR-EHR-ELEMENT.studio_element.v0.adl",
+            "identifier": "openEHR-EHR-ELEMENT.studio_element.v0",
+            "uid": "488bd4d5-6163-476e-b5a4-d8db3e1e9f7f",
+            "sha256": "9abe9a6b961ccbe7c4cf6d7be061960fdef42ccc5447e93148a6397b5701c788",
+            "content": "archetype (adl_version=1.4; uid=488bd4d5-6163-476e-b5a4-d8db3e1e9f7f)\n    openEHR-EHR-ELEMENT.studio_element.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    ELEMENT[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft ELEMENT\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+            "status": "DRAFT",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "9abe9a6b961ccbe7c4cf6d7be061960fdef42ccc5447e93148a6397b5701c788",
+                "engine": {
+                    "archie": "3.20.0",
+                    "adapter": "1.3.0",
+                    "aql": "2.35.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-ELEMENT.studio_element.v0",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "ELEMENT",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-ELEMENT.studio_element.v0",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                "text": "Synthetic draft ELEMENT"
+                            },
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ELEMENT"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                                    "text": "Synthetic draft ELEMENT"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {},
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "notice": "Unconstrained draft shell. Add the intended clinical fields and bindings before design review."
+        }
+    },
+    "generated_template": {
+        "format": "oet",
+        "status": "DRAFT",
+        "content": "<template xmlns=\"openEHR/v1/Template\">\n  <id>33296e0f-aeb4-4323-b7e2-a94e542f5f25</id>\n  <name>Synthetic Studio Template</name>\n  <description>\n    <lifecycle_state>Initial</lifecycle_state>\n    <details>\n      <purpose>Draft model: Synthetic Studio Template</purpose>\n      <use></use>\n      <misuse></misuse>\n    </details>\n  </description>\n  <definition xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"COMPOSITION\" archetype_id=\"openEHR-EHR-COMPOSITION.studio_composition.v0\">\n    <Content xsi:type=\"EVALUATION\" archetype_id=\"openEHR-EHR-EVALUATION.studio_evaluation.v0\" path=\"/content\" />\n  </definition>\n</template>",
+        "dependencies": [
+            {
+                "identifier": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+                "content": "archetype (adl_version=1.4; uid=3b1209e8-0ff8-4ee7-85e7-afa0b803f696)\n    openEHR-EHR-COMPOSITION.studio_composition.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    COMPOSITION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft COMPOSITION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+                "sha256": "09af6ee6993a21b23776407693c7a34b9c14f181b124e39f727d7642fa8f394c"
+            },
+            {
+                "identifier": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                "content": "archetype (adl_version=1.4; uid=3ace057c-5c8e-4e0b-b287-b91608bed9a1)\n    openEHR-EHR-EVALUATION.studio_evaluation.v0\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\ndescription\n    original_author = <[\"name\"] = <\"Synthetic studio author\">>\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic authoring shell; no clinical meaning or approval.\">>>\ndefinition\n    EVALUATION[at0000] matches {*}\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Synthetic draft EVALUATION\"> description = <\"Synthetic authoring shell; no clinical meaning or approval.\">>\n        >>\n    >",
+                "sha256": "6cc33b6aa8ffd3d74650008944cefab730a0015eb405e64406b922036f7c8f25"
+            }
+        ],
+        "provenance": {
+            "openEHR-EHR-COMPOSITION.studio_composition.v0": {
+                "source": "provided-exact-source",
+                "sha256": "09af6ee6993a21b23776407693c7a34b9c14f181b124e39f727d7642fa8f394c",
+                "requested_identifier": "openEHR-EHR-COMPOSITION.studio_composition.v0"
+            },
+            "openEHR-EHR-EVALUATION.studio_evaluation.v0": {
+                "source": "provided-exact-source",
+                "sha256": "6cc33b6aa8ffd3d74650008944cefab730a0015eb405e64406b922036f7c8f25",
+                "requested_identifier": "openEHR-EHR-EVALUATION.studio_evaluation.v0"
+            }
+        },
+        "validation": {
+            "format": "oet",
+            "valid": null,
+            "status": "PARTIAL",
+            "parse_valid": true,
+            "structurally_valid": true,
+            "deterministic": true,
+            "scope": "oet_preflight",
+            "validator": "openehr-modelling-document-profiles/2",
+            "executed_checks": ["secure_xml_parse", "oet_xml_schema", "oet_structural_profile"],
+            "stages": [
+                {
+                    "name": "parse",
+                    "status": "PASS",
+                    "reason": "XML well-formedness with DTDs and external entities prohibited.",
+                    "qualified": false
+                },
+                {
+                    "name": "structure",
+                    "status": "PASS",
+                    "reason": "oet_bounded_document_profile",
+                    "qualified": false
+                },
+                {
+                    "name": "semantics",
+                    "status": "NOT_EXECUTED",
+                    "reason": "Model-aware validation is required.",
+                    "qualified": false
+                },
+                {
+                    "name": "terminology",
+                    "status": "NOT_EXECUTED",
+                    "reason": "No pinned terminology context was supplied.",
+                    "qualified": false
+                },
+                {
+                    "name": "openehr_conformance",
+                    "status": "NOT_EXECUTED",
+                    "reason": "Complete conformance requires a qualified engine and resolved dependencies.",
+                    "qualified": false
+                },
+                {
+                    "name": "repository_policy",
+                    "status": "NOT_EXECUTED",
+                    "reason": "No repository revision or policy context was supplied.",
+                    "qualified": false
+                }
+            ],
+            "findings": [],
+            "errors": [],
+            "warnings": [
+                "Document checks do not establish semantic validity, terminology suitability, openEHR conformance or deployability."
+            ],
+            "release_eligible": false,
+            "clinical_approval": false,
+            "content_sha256": "612853ee6d718098221e02c4c4670859884addef9df64cc034bd11bc7edf0c4b",
+            "validated_at": "2026-12-18T06:01:22.6689386+00:00"
+        },
+        "placements": "direct_entries_only",
+        "native_compile_check": {
+            "schema_version": 1,
+            "operation": "compile/template",
+            "content_sha256": "612853ee6d718098221e02c4c4670859884addef9df64cc034bd11bc7edf0c4b",
+            "engine": {
+                "aql": "2.35.0",
+                "adapter": "1.3.0",
+                "archie": "3.20.0"
+            },
+            "clinical_approval": false,
+            "findings": [
+                {
+                    "remediation": "If required by the design, constrain every ancestor attribute and object to be mandatory.",
+                    "location": "/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]",
+                    "severity": "warning",
+                    "code": "MANDATORY_NODE_OPTIONAL_ANCESTOR",
+                    "evidence": {
+                        "archetype": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                        "optional_ancestors": ["/content"]
+                    },
+                    "message": "This locally mandatory archetype is not guaranteed through its optional ancestors."
+                }
+            ],
+            "language_validation": {
+                "secondary_translations": "NO_GAPS_DETECTED",
+                "invented_translations": false,
+                "original_translations_preserved": true,
+                "primary_language_terms": "PASS",
+                "primary_language": "en"
+            },
+            "profile": "OET14_COMPILATION_RM_STRUCTURE",
+            "identifier": "Synthetic Studio Template",
+            "rm_release": "1.0.2",
+            "rm_release_basis": "explicit_legacy_compatibility_profile",
+            "dependencies": [
+                {
+                    "sha256": "09af6ee6993a21b23776407693c7a34b9c14f181b124e39f727d7642fa8f394c",
+                    "selection": "explicit_hash_pinned_input",
+                    "identifier": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+                    "adl_version": "1.4",
+                    "rm_release": "1.0.2"
+                },
+                {
+                    "sha256": "6cc33b6aa8ffd3d74650008944cefab730a0015eb405e64406b922036f7c8f25",
+                    "selection": "explicit_hash_pinned_input",
+                    "identifier": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                    "adl_version": "1.4",
+                    "rm_release": "1.0.2"
+                }
+            ],
+            "inspection": {
+                "paths": [
+                    {
+                        "index": 0,
+                        "parent_index": null,
+                        "path": "/",
+                        "node_id": "at0000",
+                        "rm_type": "COMPOSITION",
+                        "locally_required": true,
+                        "effective_required": true,
+                        "optional_ancestors": [],
+                        "constraint_kind": "C_ARCHETYPE_ROOT",
+                        "occurrences": "1..1",
+                        "archetype": "openEHR-EHR-COMPOSITION.studio_composition.v0",
+                        "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                        "archetype_label": "Synthetic draft COMPOSITION",
+                        "label": "Synthetic draft COMPOSITION",
+                        "attributes": [
+                            {
+                                "path": "/content",
+                                "name": "content",
+                                "existence": "0..1",
+                                "cardinality": "0..*"
+                            }
+                        ]
+                    },
+                    {
+                        "index": 1,
+                        "parent_index": 0,
+                        "path": "/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]",
+                        "node_id": "at0000",
+                        "rm_type": "EVALUATION",
+                        "locally_required": true,
+                        "effective_required": false,
+                        "optional_ancestors": ["/content"],
+                        "constraint_kind": "C_ARCHETYPE_ROOT",
+                        "occurrences": "1..*",
+                        "archetype": "openEHR-EHR-EVALUATION.studio_evaluation.v0",
+                        "description": "Synthetic authoring shell; no clinical meaning or approval.",
+                        "archetype_label": "Synthetic draft EVALUATION",
+                        "label": "Synthetic draft EVALUATION",
+                        "attributes": []
+                    }
+                ]
+            },
+            "design_compliance": "OPEN_FINDINGS",
+            "oet_schema": {
+                "revision": "2ecff13aa3b62fd9f47758d47b6293ddf45ea65a",
+                "status": "PASS",
+                "source": "openEHR/specifications-ITS-XML"
+            },
+            "terminology_dependencies": [],
+            "compilation_actions": [
+                {
+                    "location": "/",
+                    "code": "OET_SOURCE_LIFECYCLE",
+                    "value": "Initial"
+                },
+                {
+                    "location": "/description",
+                    "code": "OPT_DESCRIPTION_FOR_INTEROPERABILITY",
+                    "value": "Template language, lifecycle and purpose; source authors preserved when supplied."
+                },
+                {
+                    "location": "/",
+                    "code": "OET_SOURCE_ID",
+                    "value": "33296e0f-aeb4-4323-b7e2-a94e542f5f25"
+                },
+                {
+                    "location": "/content",
+                    "code": "RM_UNCONSTRAINED_ATTRIBUTE_NARROWED",
+                    "value": "openEHR-EHR-EVALUATION.studio_evaluation.v0"
+                }
+            ],
+            "web_template": {
+                "content": "{\"templateId\":\"Synthetic Studio Template\",\"version\":\"2.3\",\"defaultLanguage\":\"en\",\"languages\":[\"en\"],\"tree\":{\"id\":\"synthetic_draft_composition\",\"name\":\"Synthetic draft COMPOSITION\",\"localizedName\":\"Synthetic draft COMPOSITION\",\"rmType\":\"COMPOSITION\",\"nodeId\":\"openEHR-EHR-COMPOSITION.studio_composition.v0\",\"min\":1,\"max\":1,\"localizedNames\":{\"en\":\"Synthetic draft COMPOSITION\"},\"localizedDescriptions\":{\"en\":\"Synthetic authoring shell; no clinical meaning or approval.\"},\"children\":[{\"id\":\"synthetic_draft_evaluation\",\"name\":\"Synthetic draft EVALUATION\",\"localizedName\":\"Synthetic draft EVALUATION\",\"rmType\":\"EVALUATION\",\"nodeId\":\"openEHR-EHR-EVALUATION.studio_evaluation.v0\",\"min\":1,\"max\":-1,\"localizedNames\":{\"en\":\"Synthetic draft EVALUATION\"},\"localizedDescriptions\":{\"en\":\"Synthetic authoring shell; no clinical meaning or approval.\"},\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]\",\"children\":[{\"id\":\"workflow_id\",\"name\":\"workflow_id\",\"rmType\":\"OBJECT_REF\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/workflow_id\"},{\"id\":\"archetype_node_id\",\"name\":\"archetype_node_id\",\"rmType\":\"STRING\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/archetype_node_id\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"subject\",\"name\":\"subject\",\"rmType\":\"PARTY_PROXY\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/subject\",\"inputs\":[{\"suffix\":\"id\",\"type\":\"TEXT\"},{\"suffix\":\"id_scheme\",\"type\":\"TEXT\"},{\"suffix\":\"id_namespace\",\"type\":\"TEXT\"},{\"suffix\":\"name\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"language\",\"name\":\"language\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/language\",\"inContext\":true},{\"id\":\"encoding\",\"name\":\"encoding\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/encoding\",\"inContext\":true},{\"id\":\"time_asserted\",\"name\":\"time_asserted\",\"rmType\":\"DV_DATE_TIME\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/time_asserted\",\"inputs\":[{\"type\":\"DATETIME\"}]},{\"id\":\"uid\",\"name\":\"uid\",\"rmType\":\"UID_BASED_ID\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/uid\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"guideline_id\",\"name\":\"guideline_id\",\"rmType\":\"OBJECT_REF\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/guideline_id\"},{\"id\":\"archetype_details\",\"name\":\"archetype_details\",\"rmType\":\"ARCHETYPED\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/archetype_details\"},{\"id\":\"provider\",\"name\":\"provider\",\"rmType\":\"PARTY_PROXY\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/provider\",\"inputs\":[{\"suffix\":\"id\",\"type\":\"TEXT\"},{\"suffix\":\"id_scheme\",\"type\":\"TEXT\"},{\"suffix\":\"id_namespace\",\"type\":\"TEXT\"},{\"suffix\":\"name\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"name\",\"name\":\"name\",\"rmType\":\"DV_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/name\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"feeder_audit\",\"name\":\"feeder_audit\",\"rmType\":\"FEEDER_AUDIT\",\"min\":0,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/feeder_audit\"},{\"id\":\"links\",\"name\":\"links\",\"rmType\":\"LINK\",\"min\":0,\"max\":-1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/links\"},{\"id\":\"other_participations\",\"name\":\"other_participations\",\"rmType\":\"PARTICIPATION\",\"min\":0,\"max\":-1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/other_participations\",\"inContext\":true}]},{\"id\":\"archetype_node_id\",\"name\":\"archetype_node_id\",\"rmType\":\"STRING\",\"min\":1,\"max\":1,\"aqlPath\":\"/archetype_node_id\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"composer\",\"name\":\"composer\",\"rmType\":\"PARTY_PROXY\",\"min\":1,\"max\":1,\"aqlPath\":\"/composer\",\"inputs\":[{\"suffix\":\"id\",\"type\":\"TEXT\"},{\"suffix\":\"id_scheme\",\"type\":\"TEXT\"},{\"suffix\":\"id_namespace\",\"type\":\"TEXT\"},{\"suffix\":\"name\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"language\",\"name\":\"language\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/language\",\"inContext\":true},{\"id\":\"uid\",\"name\":\"uid\",\"rmType\":\"UID_BASED_ID\",\"min\":0,\"max\":1,\"aqlPath\":\"/uid\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"archetype_details\",\"name\":\"archetype_details\",\"rmType\":\"ARCHETYPED\",\"min\":0,\"max\":1,\"aqlPath\":\"/archetype_details\"},{\"id\":\"name\",\"name\":\"name\",\"rmType\":\"DV_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/name\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"context\",\"name\":\"context\",\"rmType\":\"EVENT_CONTEXT\",\"min\":0,\"max\":1,\"aqlPath\":\"/context\",\"children\":[{\"id\":\"start_time\",\"name\":\"start_time\",\"rmType\":\"DV_DATE_TIME\",\"min\":1,\"max\":1,\"aqlPath\":\"/context/start_time\",\"inputs\":[{\"type\":\"DATETIME\"}]},{\"id\":\"participations\",\"name\":\"participations\",\"rmType\":\"PARTICIPATION\",\"min\":0,\"max\":-1,\"aqlPath\":\"/context/participations\"},{\"id\":\"end_time\",\"name\":\"end_time\",\"rmType\":\"DV_DATE_TIME\",\"min\":0,\"max\":1,\"aqlPath\":\"/context/end_time\",\"inputs\":[{\"type\":\"DATETIME\"}]},{\"id\":\"location\",\"name\":\"location\",\"rmType\":\"STRING\",\"min\":0,\"max\":1,\"aqlPath\":\"/context/location\",\"inputs\":[{\"type\":\"TEXT\"}]},{\"id\":\"health_care_facility\",\"name\":\"health_care_facility\",\"rmType\":\"PARTY_IDENTIFIED\",\"min\":0,\"max\":1,\"aqlPath\":\"/context/health_care_facility\"},{\"id\":\"setting\",\"name\":\"setting\",\"rmType\":\"DV_CODED_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/context/setting\",\"inputs\":[{\"suffix\":\"code\",\"type\":\"TEXT\"},{\"suffix\":\"value\",\"type\":\"TEXT\"}]}]},{\"id\":\"feeder_audit\",\"name\":\"feeder_audit\",\"rmType\":\"FEEDER_AUDIT\",\"min\":0,\"max\":1,\"aqlPath\":\"/feeder_audit\"},{\"id\":\"links\",\"name\":\"links\",\"rmType\":\"LINK\",\"min\":0,\"max\":-1,\"aqlPath\":\"/links\"},{\"id\":\"category\",\"name\":\"category\",\"rmType\":\"DV_CODED_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/category\",\"inputs\":[{\"suffix\":\"code\",\"type\":\"TEXT\"},{\"suffix\":\"value\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"territory\",\"name\":\"territory\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/territory\",\"inContext\":true}]}}",
+                "sha256": "42f9a45469ad4920fc02378888fec11d6d443eaf82294e2a563f75687c5f0326",
+                "format": "web_template_json",
+                "adapter": "SDK form projection with closed code lists restored from exact OPT constraints; source OPT unchanged"
+            },
+            "output": {
+                "content": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?><template xmlns=\"http://schemas.openehr.org/v1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><language><terminology_id><value>ISO_639-1</value></terminology_id><code_string>en</code_string></language><description><original_author id=\"generator\">openEHR Modelling Assistant</original_author><lifecycle_state>Initial</lifecycle_state><details><language><terminology_id><value>ISO_639-1</value></terminology_id><code_string>en</code_string></language><purpose>Draft model: Synthetic Studio Template</purpose><use/><misuse/></details></description><uid><value>33296e0f-aeb4-4323-b7e2-a94e542f5f25</value></uid><template_id><value>Synthetic Studio Template</value></template_id><concept>Synthetic Studio Template</concept><definition xsi:type=\"C_ARCHETYPE_ROOT\"><rm_type_name>COMPOSITION</rm_type_name><occurrences><lower_included>true</lower_included><upper_included>true</upper_included><lower_unbounded>false</lower_unbounded><upper_unbounded>false</upper_unbounded><lower>1</lower><upper>1</upper></occurrences><node_id>at0000</node_id><attributes xsi:type=\"C_MULTIPLE_ATTRIBUTE\"><rm_attribute_name>content</rm_attribute_name><existence><lower_included>true</lower_included><upper_included>true</upper_included><lower_unbounded>false</lower_unbounded><upper_unbounded>false</upper_unbounded><lower>0</lower><upper>1</upper></existence><children xsi:type=\"C_ARCHETYPE_ROOT\"><rm_type_name>EVALUATION</rm_type_name><occurrences><lower_included>true</lower_included><upper_included>true</upper_included><lower_unbounded>false</lower_unbounded><upper_unbounded>true</upper_unbounded><lower>1</lower></occurrences><node_id>at0000</node_id><archetype_id><value>openEHR-EHR-EVALUATION.studio_evaluation.v0</value></archetype_id><term_definitions code=\"at0000\"><items id=\"description\">Synthetic authoring shell; no clinical meaning or approval.</items><items id=\"text\">Synthetic draft EVALUATION</items></term_definitions></children><cardinality><is_ordered>true</is_ordered><is_unique>false</is_unique><interval><lower_included>true</lower_included><upper_included>true</upper_included><lower_unbounded>false</lower_unbounded><upper_unbounded>true</upper_unbounded><lower>0</lower></interval></cardinality></attributes><archetype_id><value>openEHR-EHR-COMPOSITION.studio_composition.v0</value></archetype_id><term_definitions code=\"at0000\"><items id=\"description\">Synthetic authoring shell; no clinical meaning or approval.</items><items id=\"text\">Synthetic draft COMPOSITION</items></term_definitions></definition><ontology archetype_id=\"openEHR-EHR-COMPOSITION.studio_composition.v0\"><term_definitions language=\"en\"><items code=\"at0000\"><items id=\"description\">Synthetic authoring shell; no clinical meaning or approval.</items><items id=\"text\">Synthetic draft COMPOSITION</items></items></term_definitions></ontology><component_ontologies archetype_id=\"openEHR-EHR-EVALUATION.studio_evaluation.v0\"><term_definitions language=\"en\"><items code=\"at0000\"><items id=\"description\">Synthetic authoring shell; no clinical meaning or approval.</items><items id=\"text\">Synthetic draft EVALUATION</items></items></term_definitions></component_ontologies></template>",
+                "format": "opt14_xml",
+                "sha256": "09d851cf8ba2be7befca4eb9d294ef63df06238b807fffea30bc2ef7c7c93ffd"
+            },
+            "form_schema": {
+                "content": "{\"templateId\":\"Synthetic Studio Template\",\"version\":\"2.3\",\"defaultLanguage\":\"en\",\"languages\":[\"en\"],\"tree\":{\"id\":\"synthetic_draft_composition\",\"name\":\"Synthetic draft COMPOSITION\",\"localizedName\":\"Synthetic draft COMPOSITION\",\"rmType\":\"COMPOSITION\",\"nodeId\":\"openEHR-EHR-COMPOSITION.studio_composition.v0\",\"min\":1,\"max\":1,\"localizedNames\":{\"en\":\"Synthetic draft COMPOSITION\"},\"localizedDescriptions\":{\"en\":\"Synthetic authoring shell; no clinical meaning or approval.\"},\"children\":[{\"id\":\"synthetic_draft_evaluation\",\"name\":\"Synthetic draft EVALUATION\",\"localizedName\":\"Synthetic draft EVALUATION\",\"rmType\":\"EVALUATION\",\"nodeId\":\"openEHR-EHR-EVALUATION.studio_evaluation.v0\",\"min\":1,\"max\":-1,\"localizedNames\":{\"en\":\"Synthetic draft EVALUATION\"},\"localizedDescriptions\":{\"en\":\"Synthetic authoring shell; no clinical meaning or approval.\"},\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]\",\"children\":[{\"id\":\"subject\",\"name\":\"subject\",\"rmType\":\"PARTY_PROXY\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/subject\",\"inputs\":[{\"suffix\":\"id\",\"type\":\"TEXT\"},{\"suffix\":\"id_scheme\",\"type\":\"TEXT\"},{\"suffix\":\"id_namespace\",\"type\":\"TEXT\"},{\"suffix\":\"name\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"language\",\"name\":\"language\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/language\",\"inContext\":true},{\"id\":\"encoding\",\"name\":\"encoding\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/content[openEHR-EHR-EVALUATION.studio_evaluation.v0]/encoding\",\"inContext\":true}]},{\"id\":\"composer\",\"name\":\"composer\",\"rmType\":\"PARTY_PROXY\",\"min\":1,\"max\":1,\"aqlPath\":\"/composer\",\"inputs\":[{\"suffix\":\"id\",\"type\":\"TEXT\"},{\"suffix\":\"id_scheme\",\"type\":\"TEXT\"},{\"suffix\":\"id_namespace\",\"type\":\"TEXT\"},{\"suffix\":\"name\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"language\",\"name\":\"language\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/language\",\"inContext\":true},{\"id\":\"context\",\"name\":\"context\",\"rmType\":\"EVENT_CONTEXT\",\"min\":0,\"max\":1,\"aqlPath\":\"/context\",\"children\":[{\"id\":\"start_time\",\"name\":\"start_time\",\"rmType\":\"DV_DATE_TIME\",\"min\":1,\"max\":1,\"aqlPath\":\"/context/start_time\",\"inputs\":[{\"type\":\"DATETIME\"}]},{\"id\":\"setting\",\"name\":\"setting\",\"rmType\":\"DV_CODED_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/context/setting\",\"inputs\":[{\"suffix\":\"code\",\"type\":\"TEXT\"},{\"suffix\":\"value\",\"type\":\"TEXT\"}]}]},{\"id\":\"category\",\"name\":\"category\",\"rmType\":\"DV_CODED_TEXT\",\"min\":1,\"max\":1,\"aqlPath\":\"/category\",\"inputs\":[{\"suffix\":\"code\",\"type\":\"TEXT\"},{\"suffix\":\"value\",\"type\":\"TEXT\"}],\"inContext\":true},{\"id\":\"territory\",\"name\":\"territory\",\"rmType\":\"CODE_PHRASE\",\"min\":1,\"max\":1,\"aqlPath\":\"/territory\",\"inContext\":true}]}}",
+                "sha256": "165bc5efe20da201449b2768d127305eadd74af4bead69846332dcb2ee1266f1",
+                "format": "studio_form_schema_json",
+                "adapter": "SDK form projection with closed code lists restored from exact OPT constraints; source OPT unchanged"
+            },
+            "valid": true,
+            "status": "PASS",
+            "completed_stage": "legacy_profile",
+            "checks": {
+                "web_template_generation": "PASS",
+                "multilingual_terms": "PASS",
+                "rm_structure_profile": "PASS",
+                "clinical_review": "NOT_EXECUTED",
+                "declared_language_release_qualification": "NOT_EXECUTED",
+                "oet_application": "PASS",
+                "opt14_xml_schema": "PASS",
+                "full_aom_semantics": "NOT_EXECUTED",
+                "adl14_parse": "PASS",
+                "external_terminology": "NOT_EXECUTED"
+            },
+            "limitations": [
+                "Explicit legacy compatibility profile; not complete AOM conformance.",
+                "Unsupported OET/ADL constructs fail closed. No external modeller round-trip qualification is inferred."
+            ]
+        },
+        "clinical_approval": false,
+        "warnings": [
+            "Explicit modelling draft; compilation does not establish clinical meaning.",
+            "Human modelling and clinical review are required before release."
+        ],
+        "sha256": "612853ee6d718098221e02c4c4670859884addef9df64cc034bd11bc7edf0c4b",
+        "filename": "Synthetic_Studio_Template.oet"
+    },
+    "binding_patch": {
+        "input": {
+            "content": "archetype (adl_version=1.4)\n    openEHR-EHR-CLUSTER.engine_fixture.v1\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\n    translations = <[\"de\"] = <language = <[ISO_639-1::de]> author = <[\"name\"] = <\"Synthetic fixture\">>>>\ndescription\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic non-clinical legacy compiler fixture.\">>>\ndefinition\n    CLUSTER[at0000] matches {\n        items cardinality matches {1..*; unordered} matches {\n            ELEMENT[at0001] occurrences matches {1..1} matches {\n                value matches { DV_TEXT matches {*} }\n            }\n        }\n    }\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Fixture\"> description = <\"Synthetic cluster\">>\n            [\"at0001\"] = <text = <\"Text element\"> description = <\"Synthetic value\">>\n        >>\n        [\"de\"] = <items = <\n            [\"at0000\"] = <text = <\"Testgruppe\"> description = <\"Synthetische Gruppe\">>\n            [\"at0001\"] = <text = <\"Textelement\"> description = <\"Synthetischer Wert\">>\n        >>\n    >\n    term_bindings = <\n        [\"fixture\"] = <items = <[\"at0001\"] = <[fixture::EXAMPLE]>>>\n    >\n",
+            "format": "adl2",
+            "dependencies": [],
+            "sourceSha256": "73e550792247516dc48a44f787ef684e5fdfdccfa521f3c193092ff463be8048",
+            "bindings": [
+                {
+                    "group": "fixture",
+                    "system": "fixture",
+                    "version": "2026",
+                    "localCode": "at0001",
+                    "code": "REVIEWED"
+                }
+            ]
+        },
+        "result": {
+            "content": "archetype (adl_version=1.4; uid=6401616c-9071-4f45-ab69-0a683b2b682d)\n    openEHR-EHR-CLUSTER.engine_fixture.v1\nconcept\n    [at0000]\nlanguage\n    original_language = <[ISO_639-1::en]>\n    translations = <[\"de\"] = <language = <[ISO_639-1::de]> author = <[\"name\"] = <\"Synthetic fixture\">>>>\ndescription\n    lifecycle_state = <\"unmanaged\">\n    details = <[\"en\"] = <language = <[ISO_639-1::en]> purpose = <\"Synthetic non-clinical legacy compiler fixture.\">>>\ndefinition\n    CLUSTER[at0000] matches {\n        items cardinality matches {1..*; unordered} matches {\n            ELEMENT[at0001] occurrences matches {1..1} matches {\n                value matches { DV_TEXT matches {*} }\n            }\n        }\n    }\nontology\n    term_definitions = <\n        [\"en\"] = <items = <\n            [\"at0000\"] = <text = <\"Fixture\"> description = <\"Synthetic cluster\">>\n            [\"at0001\"] = <text = <\"Text element\"> description = <\"Synthetic value\">>\n        >>\n        [\"de\"] = <items = <\n            [\"at0000\"] = <text = <\"Testgruppe\"> description = <\"Synthetische Gruppe\">>\n            [\"at0001\"] = <text = <\"Textelement\"> description = <\"Synthetischer Wert\">>\n        >>\n    >\n    term_bindings = <\n        [\"fixture\"] = <items = <\n            [\"at0001\"] = <[fixture(2026)::REVIEWED]>\n        >>\n    >\n",
+            "format": "adl2",
+            "sha256": "e8636d68c72ad895c0f7c60ef2792a8059f487707df3a9bbf6be6275f9da69ac",
+            "report": {
+                "schema_version": 1,
+                "operation": "inspect/archetype",
+                "content_sha256": "e8636d68c72ad895c0f7c60ef2792a8059f487707df3a9bbf6be6275f9da69ac",
+                "engine": {
+                    "adapter": "1.3.0",
+                    "aql": "2.35.0",
+                    "archie": "3.20.0"
+                },
+                "clinical_approval": false,
+                "findings": [],
+                "profile": "ADL14_PARSE_RM_STRUCTURE",
+                "identifier": "openEHR-EHR-CLUSTER.engine_fixture.v1",
+                "adl_version": "1.4",
+                "rm_release": "1.0.2",
+                "rm_release_basis": "explicit_legacy_compatibility_profile",
+                "dependencies": [],
+                "inspection": {
+                    "paths": [
+                        {
+                            "index": 0,
+                            "parent_index": null,
+                            "path": "/",
+                            "node_id": "at0000",
+                            "rm_type": "CLUSTER",
+                            "constraint_kind": "CComplexObject",
+                            "archetype": "openEHR-EHR-CLUSTER.engine_fixture.v1",
+                            "occurrences": null,
+                            "terminology": {
+                                "description": "Synthetic cluster",
+                                "text": "Fixture"
+                            },
+                            "attributes": [
+                                {
+                                    "name": "items",
+                                    "path": "/items",
+                                    "cardinality": "cardinality matches {1..*}; unordered",
+                                    "existence": null
+                                }
+                            ]
+                        },
+                        {
+                            "index": 1,
+                            "parent_index": 0,
+                            "path": "/items[at0001]",
+                            "node_id": "at0001",
+                            "rm_type": "ELEMENT",
+                            "constraint_kind": "CComplexObject",
+                            "occurrences": "1..1",
+                            "terminology": {
+                                "description": "Synthetic value",
+                                "text": "Text element"
+                            },
+                            "attributes": [
+                                {
+                                    "name": "value",
+                                    "path": "/items[at0001]/value",
+                                    "cardinality": null,
+                                    "existence": null
+                                }
+                            ]
+                        },
+                        {
+                            "index": 2,
+                            "parent_index": 1,
+                            "path": "/items[at0001]/value",
+                            "node_id": null,
+                            "rm_type": "DV_TEXT",
+                            "constraint_kind": "CComplexObject",
+                            "occurrences": null,
+                            "terminology": null,
+                            "attributes": []
+                        }
+                    ],
+                    "terminology": {
+                        "differential": null,
+                        "originalLanguage": "en",
+                        "conceptCode": "at0000",
+                        "termDefinitions": {
+                            "de": {
+                                "at0000": {
+                                    "description": "Synthetische Gruppe",
+                                    "text": "Testgruppe"
+                                },
+                                "at0001": {
+                                    "description": "Synthetischer Wert",
+                                    "text": "Textelement"
+                                }
+                            },
+                            "en": {
+                                "at0000": {
+                                    "description": "Synthetic cluster",
+                                    "text": "Fixture"
+                                },
+                                "at0001": {
+                                    "description": "Synthetic value",
+                                    "text": "Text element"
+                                }
+                            }
+                        },
+                        "termBindings": {},
+                        "terminologyExtracts": {},
+                        "valueSets": {}
+                    }
+                },
+                "data_capture_check": {
+                    "status": "NOT_REQUESTED"
+                },
+                "original_ontology": {
+                    "terminologiesAvailable": null,
+                    "termDefinitions": {
+                        "en": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetic cluster",
+                                    "text": "Fixture"
+                                },
+                                "at0001": {
+                                    "description": "Synthetic value",
+                                    "text": "Text element"
+                                }
+                            }
+                        },
+                        "de": {
+                            "items": {
+                                "at0000": {
+                                    "description": "Synthetische Gruppe",
+                                    "text": "Testgruppe"
+                                },
+                                "at0001": {
+                                    "description": "Synthetischer Wert",
+                                    "text": "Textelement"
+                                }
+                            }
+                        }
+                    },
+                    "constraintDefinitions": null,
+                    "termBindings": {
+                        "fixture": {
+                            "items": {
+                                "at0001": {
+                                    "@type": "TerminologyCode",
+                                    "terminologyId": "fixture",
+                                    "terminologyVersion": "2026",
+                                    "codeString": "REVIEWED",
+                                    "uri": null,
+                                    "terminologyIdString": "fixture"
+                                }
+                            }
+                        }
+                    },
+                    "constraintBindings": null
+                },
+                "primary_language": "en",
+                "compilation_actions": [],
+                "valid": true,
+                "status": "PASS",
+                "completed_stage": "legacy_profile",
+                "checks": {
+                    "declared_language_release_qualification": "NOT_EXECUTED",
+                    "adl14_parse": "PASS",
+                    "full_aom_semantics": "NOT_EXECUTED",
+                    "clinical_review": "NOT_EXECUTED",
+                    "rm_structure_profile": "PASS"
+                },
+                "limitations": [
+                    "Legacy grammar and RM 1.0.2 compatibility checks, not complete AOM conformance or historical-language qualification.",
+                    "Parser selection follows source grammar, not a declared-version allowlist; unsupported constructs fail."
+                ]
+            },
+            "clinical_approval": false,
+            "source_normalizations": [
+                "Regenerated the ADL 1.4 term_bindings dictionary and issued a fresh source-revision UUID; term definitions, translations and source credits retained."
+            ]
+        }
+    }
+}

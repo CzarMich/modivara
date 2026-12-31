@@ -1,0 +1,289 @@
+@font-face {
+    font-family: Inter;
+    src: url("/chat/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+:root {
+    font-family: Inter, system-ui, sans-serif;
+    color: #243b32;
+    background: #f6f7f3;
+    font-size: 16px;
+    line-height: 1.55;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+}
+header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #c5d0c8;
+    background: white;
+}
+header span {
+    flex: 1;
+    font-size: 0.875rem;
+}
+.brand {
+    font-size: 1.4rem;
+    font-weight: 750;
+    color: #a84616;
+    text-decoration: none;
+}
+a {
+    color: #215e49;
+}
+main {
+    max-width: 1180px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+h1 {
+    font-size: 1.8rem;
+    letter-spacing: -0.03em;
+    margin: 0.2rem 0;
+}
+h2 {
+    font-size: 1.15rem;
+    margin: 1.5rem 0 0.7rem;
+}
+p {
+    margin: 0.5rem 0 1rem;
+}
+.eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.13em;
+    font-weight: 700;
+    color: #85421d;
+}
+nav {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid #b9c9bf;
+    margin: 1.5rem 0;
+}
+button,
+input,
+select {
+    font: inherit;
+}
+button {
+    border: 1px solid #b8c8bd;
+    background: white;
+    color: #224e3c;
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+button:hover {
+    background: #edf3ee;
+}
+button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+nav button {
+    border: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 0.65rem 1rem;
+    background: transparent;
+}
+nav button[aria-pressed="true"] {
+    border-color: #94b1a6;
+    background: #e6f0eb;
+    color: #813b17;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #a84616;
+    outline-offset: 3px;
+}
+input,
+select {
+    padding: 0.5rem;
+    border: 1px solid #99ae9f;
+    border-radius: 5px;
+    background: white;
+    color: #243b32;
+    max-width: 100%;
+}
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+form {
+    background: white;
+    border: 1px solid #c5d0c8;
+    border-radius: 9px;
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+form h2,
+form p {
+    flex-basis: 100%;
+    margin: 0;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: white;
+}
+th,
+td {
+    text-align: left;
+    padding: 0.7rem;
+    border-bottom: 1px solid #d5ded6;
+    vertical-align: middle;
+}
+th {
+    background: #e8eee8;
+    color: #263e31;
+}
+td .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.table-wrap {
+    overflow: auto;
+    border: 1px solid #c5d0c8;
+    border-radius: 8px;
+}
+.pager,
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.5rem 0;
+}
+.pager {
+    justify-content: end;
+    font-size: 0.85rem;
+}
+#notice {
+    min-height: 1.5rem;
+}
+#notice[data-error="true"] {
+    color: #8f2b20;
+    background: #fff0eb;
+    padding: 0.75rem;
+    border-radius: 6px;
+}
+dialog {
+    border: 1px solid #98ada0;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 90%;
+    color: inherit;
+}
+dialog::backdrop {
+    background: #18302666;
+}
+dialog form {
+    border: 0;
+    margin: 0;
+    padding: 0.5rem;
+}
+dialog label {
+    width: 100%;
+}
+[hidden] {
+    display: none !important;
+}
+@media (max-width: 650px) {
+    header {
+        padding: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    header span {
+        display: none;
+    }
+    main {
+        padding: 0 1rem;
+        margin: 1rem auto;
+    }
+    .page-heading {
+        display: block;
+    }
+    nav {
+        overflow: auto;
+    }
+    nav button {
+        white-space: nowrap;
+    }
+    th,
+    td {
+        padding: 0.5rem;
+    }
+    .actions {
+        flex-wrap: wrap;
+    }
+}
+
+html[data-theme="dark"] {
+    color: #e1f1e7;
+    background: #102019;
+}
+html[data-theme="dark"] header,
+html[data-theme="dark"] form,
+html[data-theme="dark"] table,
+html[data-theme="dark"] button,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] dialog {
+    color: #e1f1e7;
+    background: #172a21;
+    border-color: #607c6b;
+}
+html[data-theme="dark"] a {
+    color: #9edcba;
+}
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .eyebrow {
+    color: #f3b07d;
+}
+html[data-theme="dark"] th {
+    background: #294234;
+    color: #f0f8f2;
+}
+html[data-theme="dark"] td,
+html[data-theme="dark"] nav,
+html[data-theme="dark"] .table-wrap {
+    border-color: #607c6b;
+}
+html[data-theme="dark"] button:hover {
+    background: #294234;
+}
+html[data-theme="dark"] nav button[aria-pressed="true"] {
+    color: #f3b07d;
+    border-bottom-color: #f3b07d;
+}
+html[data-theme="dark"] #notice[data-error="true"] {
+    color: #ffd2c6;
+    background: #432822;
+}

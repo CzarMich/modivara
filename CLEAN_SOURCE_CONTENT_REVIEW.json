@@ -1,0 +1,17 @@
+{
+  "scope": "Bounded content preparation inspection, not proof of no secrets or licence clearance. Native study/models are separate.",
+  "pattern_findings": [],
+  "non_text_files_retained": [
+    "chat/test/fixtures/source.docx",
+    "public/chat/apple-touch-icon.png",
+    "public/chat/InterVariable.woff2",
+    "public/chat/favicon.ico",
+    "docs/evidence/browser-chat-mobile.png",
+    "docs/evidence/unified-workspace-desktop.png",
+    "docs/evidence/browser-chat-desktop.png",
+    "docs/evidence/unified-workspace-mobile.png"
+  ],
+  "case_fold_paths_unique": true,
+  "source_licences_retained_exactly": true,
+  "publication": "NOT_PERFORMED"
+}

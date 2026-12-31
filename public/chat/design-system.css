@@ -1,0 +1,516 @@
+@font-face {
+    font-family: "Modeller Inter";
+    src: url("/chat/InterVariable.woff2?v=693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3")
+        format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+/* Shared visual contract. Layout remains in each workspace stylesheet. */
+:root {
+    --ui-font: "Modeller Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --ui-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    --ui-canvas: #f2f2eb;
+    --ui-surface: #ffffff;
+    --ui-ink: #172b22;
+    --ui-muted: #354b3f;
+    --ui-accent: #a64b18;
+    --ui-accent-solid: #a64b18;
+    --ui-accent-soft: #fff1e3;
+    --ui-primary: #23614e;
+    --ui-on-primary: #ffffff;
+    --ui-primary-hover: #174734;
+    --ui-primary-soft: #edf4ee;
+    --ui-border: #cbd3c9;
+    --ui-control-border: #7b8e7c;
+    --ui-danger: #a52222;
+    --ui-radius: 5px;
+    --ui-card-radius: 7px;
+    --ui-space-1: 4px;
+    --ui-space-2: 8px;
+    --ui-space-3: 12px;
+    --ui-space-4: 16px;
+    --ui-space-6: 24px;
+    --blue: var(--ui-primary);
+    --blue-deep: var(--ui-primary-hover);
+    --blue-soft: var(--ui-primary-soft);
+    --green: var(--ui-primary);
+    --ink: var(--ui-ink);
+    --text: var(--ui-ink);
+    --muted: var(--ui-muted);
+    --line: var(--ui-border);
+    --border: var(--ui-border);
+    --radius: var(--ui-card-radius);
+    --serif: var(--ui-font);
+    color-scheme: light;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: var(--ui-font);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ui-ink);
+    background: var(--ui-canvas);
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+button,
+a,
+summary,
+input,
+select,
+textarea {
+    touch-action: manipulation;
+}
+[hidden] {
+    display: none !important;
+}
+:is(button, a, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--ui-primary);
+    outline-offset: 3px;
+}
+a {
+    color: var(--ui-primary);
+    text-underline-offset: 3px;
+}
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--ui-control-border);
+    border-radius: var(--ui-radius);
+    padding: 10px 12px;
+    color: var(--ui-ink);
+    background: var(--ui-surface);
+}
+textarea {
+    resize: vertical;
+}
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--ui-primary);
+}
+.content-panel input:not([type="checkbox"]):not([type="radio"]),
+.content-panel select,
+.content-panel textarea,
+.identity-form input:not([type="checkbox"]),
+.identity-form textarea {
+    border-color: var(--ui-control-border);
+    border-radius: var(--ui-radius);
+    min-height: 44px;
+    background: var(--ui-surface);
+}
+.content-panel button,
+.identity-form button,
+.integration-page main button {
+    min-height: 44px;
+    border-radius: var(--ui-radius);
+}
+:where(.aql-card, .fhir-card, .identity-admin-section),
+.integration-page main > section {
+    border-color: var(--ui-border);
+    border-radius: var(--ui-card-radius);
+    background: var(--ui-surface);
+}
+.fhir-card,
+.fhir-panel input,
+.fhir-panel select,
+.fhir-panel textarea {
+    background: var(--ui-surface);
+}
+.content-panel table,
+.integration-page table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.content-panel th,
+.integration-page th {
+    text-align: left;
+    background: var(--ui-canvas);
+    font-weight: 600;
+}
+.content-panel :is(th, td),
+.integration-page :is(th, td) {
+    padding: 12px;
+    border-bottom: 1px solid var(--ui-border);
+    vertical-align: top;
+}
+.skip-link {
+    position: fixed;
+    left: 16px;
+    top: -100px;
+    z-index: 100;
+    background: var(--ui-surface);
+    padding: 12px 20px;
+    border: 2px solid var(--ui-primary);
+    border-radius: var(--ui-radius);
+}
+.skip-link:focus {
+    top: 12px;
+}
+.integration-page {
+    max-width: none;
+    min-height: 100dvh;
+    padding: 0 20px 24px;
+    margin: auto;
+    overflow-wrap: anywhere;
+}
+.integration-page .platform-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    min-height: 72px;
+    margin: 0 -20px;
+    padding: 8px 20px;
+    border-top: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--ui-border);
+    background: white;
+    box-shadow: 0 1px 3px #172b220a;
+}
+.integration-page .brand {
+    font-size: 22px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.integration-page .workspace-switcher {
+    margin: 0;
+}
+.integration-page .page-heading {
+    padding: 18px 0 4px;
+}
+.integration-page h1 {
+    font-size: 22px;
+    line-height: 1.25;
+    margin: 0 0 8px;
+}
+.integration-page h2 {
+    font-size: 17px;
+    line-height: 1.4;
+}
+.integration-page .page-heading p {
+    color: var(--ui-muted);
+    margin: 0;
+}
+.integration-layout {
+    display: block;
+}
+.integration-layout main {
+    min-width: 0;
+}
+.workflow-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--ui-canvas);
+    padding: 8px 0 0;
+}
+.workflow-nav [role="tablist"] {
+    display: flex;
+    overflow-x: auto;
+    gap: 2px;
+    border: 1px solid var(--ui-border);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: #e3e9f0;
+    padding: 4px 4px 0;
+}
+.integration-page .workflow-nav [role="tab"] {
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    box-shadow: none;
+    color: var(--ui-muted);
+    white-space: nowrap;
+    background: transparent;
+}
+.integration-page .workflow-nav [role="tab"][aria-selected="true"] {
+    color: var(--ui-primary);
+    background: white;
+    border-color: var(--ui-border);
+    box-shadow: inset 0 3px var(--ui-primary);
+}
+.integration-page .workflow-nav [role="tab"]:not([aria-selected="true"]):hover {
+    background: #f5f7fa;
+    color: var(--ui-ink);
+}
+.integration-page .workspace-context {
+    margin: 0;
+    padding: 9px 16px;
+    border: 1px solid var(--ui-border);
+    background: #f8fafc;
+    color: var(--ui-muted);
+    font-size: 12px;
+}
+.integration-page .workspace-context strong {
+    color: var(--ui-ink);
+}
+.integration-page main > [role="tabpanel"] {
+    padding: 20px;
+    margin: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 4px #172b2208;
+    background: var(--ui-surface);
+}
+.integration-page [role="tabpanel"][hidden] {
+    display: none;
+}
+.integration-page label {
+    font-weight: 600;
+}
+.integration-page input,
+.integration-page select,
+.integration-page textarea {
+    font-weight: 400;
+    border-radius: var(--ui-radius);
+    border-color: var(--ui-control-border);
+}
+.integration-page textarea,
+.integration-page pre {
+    font-family: var(--ui-mono);
+    font-size: 13px;
+}
+.integration-page main button {
+    background: linear-gradient(#ffffff, #f2f2eb);
+    color: var(--ui-ink);
+    border-color: #94a990;
+    border-bottom-color: #7b907d;
+    box-shadow:
+        inset 0 1px white,
+        0 1px 2px #172b2226;
+    padding: 8px 14px;
+    font-weight: 600;
+}
+.integration-page main button:not(:disabled):hover {
+    background: linear-gradient(#ffffff, #e1eadc);
+    border-color: var(--ui-primary);
+}
+.integration-page main button.primary-button {
+    background: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: white;
+}
+.integration-page main button.primary-button:not(:disabled):hover {
+    background: var(--ui-primary-hover);
+}
+.integration-page main button.danger-button {
+    color: var(--ui-danger);
+    border-color: var(--ui-danger);
+    background: var(--ui-surface);
+}
+.integration-page main button.danger-button:not(:disabled):hover {
+    background: #fff1f1;
+}
+.integration-page #notice {
+    position: static;
+    border-color: var(--ui-primary);
+    background: var(--ui-primary-soft);
+    border-radius: 0;
+    margin: 0;
+    padding: 10px 16px;
+    font-size: 13px;
+    border-right: 1px solid var(--ui-border);
+}
+.integration-page .policy-note {
+    margin: 4px 0 8px;
+    padding: 0;
+    color: var(--ui-muted);
+}
+.integration-page .policy-note summary {
+    font-size: 13px;
+}
+.integration-page .policy-note p {
+    margin: 0 0 12px;
+    max-width: 80ch;
+}
+.integration-page summary {
+    min-height: 44px;
+    padding: 10px 0;
+}
+.integration-page .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.integration-page .item {
+    border-color: var(--ui-border);
+}
+@media (max-width: 800px) {
+    .integration-page {
+        padding: 0 12px 16px;
+    }
+    .integration-page main > section {
+        padding: 16px;
+    }
+    .integration-page .platform-header {
+        gap: 12px;
+        margin: 0 -12px;
+        padding: 8px 12px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+    }
+}
+
+.integration-page .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.2;
+}
+.integration-page .brand-symbol {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    background: var(--ui-primary);
+    color: white;
+}
+.integration-page .brand-subtitle {
+    display: block;
+    margin-top: 4px;
+    color: var(--ui-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        position: relative;
+    }
+    .sidebar .brand {
+        font-size: 16px;
+        gap: 8px;
+    }
+    .sidebar .brand-symbol {
+        width: 30px;
+        height: 30px;
+    }
+    .sidebar .brand-subtitle {
+        font-size: 10px;
+    }
+    .sidebar .workspace-switcher {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        margin: 0;
+        gap: 4px;
+    }
+    .sidebar .workspace-switcher a {
+        font-size: 11px;
+        padding: 6px;
+    }
+}
+
+.sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* Controls carry depth and a visible pressed state, without changing navigation semantics. */
+.content-panel button:not(.artifact-item):not(.review-item),
+.identity-form button,
+.new-chat {
+    border-bottom-color: #174734;
+    box-shadow:
+        inset 0 1px 0 #ffffff38,
+        0 1px 2px #172b2224;
+}
+.content-panel button.secondary,
+.content-panel .secondary-button {
+    background: linear-gradient(#ffffff, #f2f2eb);
+    color: var(--ui-ink);
+    border-color: #94a990;
+    border-bottom-color: #7b907d;
+}
+.content-panel button.secondary:not(:disabled):hover,
+.content-panel .secondary-button:not(:disabled):hover {
+    background: linear-gradient(#ffffff, #e1eadc);
+    color: var(--ui-primary-hover);
+    border-color: var(--ui-primary);
+}
+:is(.content-panel, .identity-form, .integration-page main) button:not(:disabled):active,
+.new-chat:not(:disabled):active {
+    box-shadow: inset 0 2px 3px #172b2230;
+    translate: 0 1px;
+}
+:is(.content-panel, .identity-form, .integration-page main) :is(input, select, textarea) {
+    box-shadow: inset 0 1px 2px #172b220c;
+}
+.integration-page main > [role="tabpanel"] > h2 {
+    margin: -20px -20px 18px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--ui-border);
+    background: #f8fafc;
+    font-size: 15px;
+}
+.integration-page #project-step > label {
+    max-width: 680px;
+}
+.integration-page #project-step > details {
+    border-top: 1px solid var(--ui-border);
+    margin: 14px 0 0;
+    padding-top: 4px;
+}
+.sidebar {
+    background: #f7f9f3;
+}
+.workspace-tabs button {
+    border: 1px solid transparent;
+    border-radius: 5px;
+}
+.workspace-tabs button[aria-selected="true"] {
+    background: white;
+    border-color: var(--ui-border);
+    box-shadow: none;
+}
+.topbar {
+    border-top: 1px solid var(--ui-border);
+    box-shadow: 0 1px 3px #172b220a;
+}
+@media (min-width: 801px) {
+    .content-panel {
+        padding: 24px;
+    }
+    .integration-page .page-heading p {
+        font-size: 13px;
+    }
+}
+@media (max-width: 800px) {
+    .integration-page main > [role="tabpanel"] > h2 {
+        margin: -16px -16px 16px;
+        padding: 12px 16px;
+    }
+}
+
+.mapping-prompt-panel {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--border, #b8c5d5);
+    border-radius: 4px;
+    min-width: 0;
+}
+.mapping-prompt-panel textarea {
+    width: 100%;
+    box-sizing: border-box;
+}

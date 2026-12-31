@@ -1,0 +1,260 @@
+import { DOCX_EXTRACTION_VERSION } from "./docx-structure.mjs";
+import { fork } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync, readFileSync, unlinkSync, renameSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { problem } from "./personal-http.mjs";
+
+export const UPLOAD_LIMIT = 10 * 1024 * 1024;
+export function extractFile(path, name) {
+    return new Promise((resolve) => {
+        const child = fork(fileURLToPath(new URL("./extract-worker.mjs", import.meta.url)), [], {
+            execArgv: ["--max-old-space-size=192"],
+            env: { PATH: process.env.PATH, LANG: "C.UTF-8" },
+            stdio: ["ignore", "ignore", "ignore", "ipc"],
+        });
+        let settled = false;
+        const finish = (result) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            child.kill("SIGKILL");
+            resolve(result);
+        };
+        const failed = () =>
+            finish({
+                text: "",
+                status: "failed",
+                note: "Original saved. Extraction exceeded its time or memory limit, or the file could not be read.",
+            });
+        const timer = setTimeout(failed, 20000);
+        child.on("error", failed);
+        child.on("exit", failed);
+        child.on("message", finish);
+        child.send({ path, name });
+    });
+}
+
+export class Attachments {
+    constructor(store, extractor = extractFile) {
+        this.store = store;
+        this.extractor = extractor;
+        this.preparing = new Map();
+    }
+    directory(identity, id) {
+        return this.store.path(identity, id).slice(0, -5);
+    }
+    async add(identity, conversation, name, bytes) {
+        if (typeof name !== "string" || !name.trim() || name.length > 180 || /[\/\\\x00-\x1f\x7f]/.test(name))
+            throw problem("Use a filename without directory separators or control characters.");
+        if (!bytes.length || bytes.length > UPLOAD_LIMIT) throw problem("Choose a nonempty file of up to 10 MiB.", 413);
+        const items = conversation.attachments || [];
+        if (items.length >= 10 || items.reduce((sum, item) => sum + item.size, 0) + bytes.length > 30 * 1024 * 1024)
+            throw problem(
+                "A conversation supports 10 files and 30 MiB in total. Remove a file or start a new chat.",
+                413,
+            );
+        const id = randomUUID(),
+            directory = this.directory(identity, conversation.id);
+        mkdirSync(directory, { recursive: true, mode: 0o700 });
+        writeFileSync(join(directory, id + ".bin"), bytes, { mode: 0o600, flag: "wx" });
+        try {
+            const extracted = await this.extractor(join(directory, id + ".bin"), name);
+            writeFileSync(join(directory, id + ".txt"), extracted.text, { mode: 0o600, flag: "wx" });
+            if (extracted.image)
+                writeFileSync(join(directory, id + ".image.jpg"), Buffer.from(extracted.image.data, "base64"), {
+                    mode: 0o600,
+                    flag: "wx",
+                });
+            const item = {
+                id,
+                name,
+                size: bytes.length,
+                sha256: createHash("sha256").update(bytes).digest("hex"),
+                status: extracted.status,
+                note: extracted.note,
+                characters: extracted.text.length,
+                extractionVersion: extracted.extractionVersion,
+                structure: extracted.structure,
+                textSha256: extracted.textSha256,
+                ...(extracted.image
+                    ? {
+                          image: {
+                              mimeType: "image/jpeg",
+                              width: extracted.image.width,
+                              height: extracted.image.height,
+                          },
+                      }
+                    : {}),
+            };
+            conversation.attachments = [...items, item];
+            this.store.save(identity, conversation);
+            return item;
+        } catch (error) {
+            conversation.attachments = items;
+            for (const extension of [".bin", ".txt", ".image.jpg"]) {
+                try {
+                    unlinkSync(join(directory, id + extension));
+                } catch (cleanup) {
+                    if (cleanup.code !== "ENOENT") throw cleanup;
+                }
+            }
+            throw error;
+        }
+    }
+    copySources(identity, source, target) {
+        // Both conversations are resolved under the same authenticated owner.
+        if (!source.project || source.project !== target.project || target.attachments?.length)
+            throw problem("Source documents can only be linked into an empty conversation in the same project.");
+        const directory = this.directory(identity, target.id);
+        mkdirSync(directory, { recursive: true, mode: 0o700 });
+        const copied = [];
+        for (const item of source.attachments || []) {
+            const bytes = this.bytes(identity, source, item.id);
+            if (createHash("sha256").update(bytes).digest("hex") !== item.sha256)
+                throw problem("The linked source changed; inspect it before starting a new task.", 409);
+            const id = randomUUID();
+            for (const extension of [".bin", ".txt", ...(item.image ? [".image.jpg"] : [])]) {
+                const content =
+                    extension === ".bin"
+                        ? bytes
+                        : readFileSync(join(this.directory(identity, source.id), item.id + extension));
+                writeFileSync(join(directory, id + extension), content, { mode: 0o600, flag: "wx" });
+            }
+            copied.push({
+                ...item,
+                id,
+                sourceReference: { conversationId: source.id, attachmentId: item.id, sha256: item.sha256 },
+            });
+        }
+        target.attachments = copied;
+    }
+    get(conversation, id) {
+        const item = conversation.attachments?.find((item) => item.id === id);
+        if (!item) throw problem("Attachment not found.", 404);
+        return item;
+    }
+    bytes(identity, conversation, id) {
+        this.get(conversation, id);
+        return readFileSync(join(this.directory(identity, conversation.id), id + ".bin"));
+    }
+    preview(identity, conversation, id) {
+        const item = this.get(conversation, id);
+        if (!item.image || item.status !== "image") throw problem("Image preview not found.", 404);
+        return readFileSync(join(this.directory(identity, conversation.id), id + ".image.jpg"));
+    }
+    images(identity, conversation) {
+        return (conversation.attachments || [])
+            .filter((item) => item.image && item.status === "image")
+            .map((item) => ({
+                id: item.id,
+                name: item.name,
+                ...item.image,
+                data: this.preview(identity, conversation, item.id).toString("base64"),
+            }));
+    }
+    async prepare(identity, conversation, id) {
+        const item = this.get(conversation, id);
+        if (!/\.docx$/i.test(item.name) || item.extractionVersion === DOCX_EXTRACTION_VERSION) return false;
+        const key = this.directory(identity, conversation.id) + "/" + id;
+        if (this.preparing.has(key)) return this.preparing.get(key);
+        const work = (async () => {
+            const bytes = this.bytes(identity, conversation, id);
+            if (createHash("sha256").update(bytes).digest("hex") !== item.sha256)
+                throw problem(
+                    "The original attachment hash changed. Reprocessing stopped; restore the exact original.",
+                    409,
+                );
+            const extracted = await this.extractor(key + ".bin", item.name);
+            if (extracted.extractionVersion !== DOCX_EXTRACTION_VERSION)
+                throw problem("The original DOCX could not be reprocessed. Its previous extraction is preserved.", 422);
+            const temporary = key + "." + randomUUID() + ".tmp";
+            try {
+                writeFileSync(temporary, extracted.text, { mode: 0o600, flag: "wx" });
+                // A deleted attachment must not be resurrected by a concurrent refresh.
+                this.get(conversation, id);
+                renameSync(temporary, key + ".txt");
+                Object.assign(item, {
+                    status: extracted.status,
+                    note: extracted.note,
+                    characters: extracted.text.length,
+                    extractionVersion: extracted.extractionVersion,
+                    structure: extracted.structure,
+                    textSha256: extracted.textSha256,
+                });
+                this.store.save(identity, conversation);
+                return true;
+            } finally {
+                try {
+                    unlinkSync(temporary);
+                } catch (error) {
+                    if (error.code !== "ENOENT") throw error;
+                }
+            }
+        })();
+        this.preparing.set(key, work);
+        try {
+            return await work;
+        } finally {
+            this.preparing.delete(key);
+        }
+    }
+    read(identity, conversation, args) {
+        const item = this.get(conversation, args.attachment);
+        let offset = args.offset ?? 0;
+        let search;
+        if (!Number.isInteger(offset) || offset < 0 || offset > item.characters)
+            throw problem("Choose a valid text offset.");
+        const text = readFileSync(join(this.directory(identity, conversation.id), item.id + ".txt"), "utf8");
+        if (args.find !== undefined) {
+            if (
+                typeof args.find !== "string" ||
+                !args.find.trim() ||
+                args.find.length > 200 ||
+                /[\x00-\x1f]/.test(args.find)
+            )
+                throw problem("Use a source search or declared table/paragraph locator of up to 200 characters.");
+            const escaped = [...args.find.trim()].map((c) => (/[a-z0-9]/i.test(c) ? c : "\\" + c)).join("");
+            const pattern = new RegExp(escaped, "gi"),
+                matches = [];
+            let match;
+            while ((match = pattern.exec(text)) && matches.length < 20) matches.push(match.index);
+            if (!matches.length)
+                return {
+                    ...item,
+                    offset: 0,
+                    text: "",
+                    search: {
+                        query: args.find.trim(),
+                        offsets: [],
+                        hasMore: false,
+                        scope: "search found no matching source text",
+                        guidance: "Check the locator or read by offset; this does not establish source coverage.",
+                    },
+                    nextOffset: 0,
+                };
+            search = {
+                query: args.find.trim(),
+                offsets: matches,
+                hasMore: !!match,
+                scope: "matching source-text window, not complete document review",
+            };
+            if (args.offset === undefined) offset = matches[0];
+        }
+        return {
+            ...item,
+            offset,
+            text: text.slice(offset, offset + 12000),
+            ...(search ? { search } : {}),
+            nextOffset: offset + 12000 < text.length ? offset + 12000 : null,
+        };
+    }
+    remove(identity, conversation, id) {
+        const item = this.get(conversation, id);
+        for (const extension of [".bin", ".txt", ...(item.image ? [".image.jpg"] : [])])
+            unlinkSync(join(this.directory(identity, conversation.id), id + extension));
+        conversation.attachments = conversation.attachments.filter((item) => item.id !== id);
+        this.store.save(identity, conversation);
+    }
+}

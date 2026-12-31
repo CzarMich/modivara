@@ -1,0 +1,1381 @@
+/* Persistent desktop workbench. Document controls remain in their workspace modules. */
+:root {
+    --application-left: 236px;
+    --application-right: 272px;
+    --application-chrome: #e7ece2;
+    --application-panel: #f7f9f3;
+    --application-divider: #bdc9bc;
+}
+.application-menu {
+    display: flex;
+    align-items: center;
+    flex: 0 0 34px;
+    min-height: 34px;
+    padding: 0 8px;
+    gap: 2px;
+    background: var(--application-chrome);
+    border-bottom: 1px solid var(--application-divider);
+    color: var(--ui-ink);
+    position: relative;
+    z-index: 12;
+    font-size: 12px;
+}
+.application-menu details {
+    margin: 0;
+    position: relative;
+}
+.application-menu summary {
+    list-style: none;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.application-menu summary::-webkit-details-marker {
+    display: none;
+}
+.application-menu details[open] > summary,
+.application-menu summary:hover {
+    background: var(--ui-surface);
+    border-color: var(--ui-control-border);
+}
+.application-menu-popup {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 232px;
+    max-width: min(320px, calc(100vw - 24px));
+    padding: 5px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-control-border);
+    border-radius: 4px;
+    box-shadow: 0 6px 20px #101d3033;
+}
+.application-menu-popup :is(button, a) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    text-align: left;
+    min-height: 36px;
+    padding: 7px 10px;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ui-ink);
+    font: inherit;
+    font-weight: 500;
+    box-shadow: none;
+    text-decoration: none;
+}
+.application-menu-popup :is(button, a):not(:disabled):hover {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary-hover);
+}
+.application-menu-popup button[aria-pressed="true"]::after {
+    content: "";
+    margin-left: auto;
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid var(--ui-primary);
+    border-bottom: 2px solid var(--ui-primary);
+    transform: rotate(-45deg);
+}
+.application-menu-label {
+    padding: 8px 10px 3px;
+    color: var(--ui-muted);
+    font-size: 11px;
+}
+.application-menu-popup hr {
+    border: 0;
+    border-top: 1px solid var(--ui-border);
+    margin: 5px;
+}
+.application-menu-location {
+    margin-left: auto;
+    padding: 0 8px;
+    color: var(--ui-muted);
+    font-size: 11px;
+}
+.application-inspector {
+    background: var(--application-panel);
+    color: var(--ui-ink);
+    min-width: 0;
+    overflow: hidden;
+}
+.application-pane-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--application-divider);
+    background: var(--application-chrome);
+    font-size: 12px;
+    font-weight: 650;
+}
+.application-pane-heading button {
+    width: 28px;
+    min-height: 28px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: var(--ui-muted);
+    background: transparent;
+    font-size: 20px;
+    box-shadow: none;
+}
+.application-pane-heading button:hover {
+    background: var(--ui-surface);
+    border-color: var(--ui-control-border);
+}
+.application-inspector-content {
+    height: calc(100% - 38px);
+    padding: 16px;
+    overflow: auto;
+    font-size: 12px;
+}
+.application-inspector-content .application-context-title {
+    font-size: 15px;
+    margin: 6px 0 8px;
+    line-height: 1.4;
+    font-weight: 650;
+}
+.application-inspector-content p {
+    color: var(--ui-muted);
+    margin: 6px 0 16px;
+}
+.application-context-label {
+    color: var(--ui-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 10px;
+    font-weight: 650;
+}
+.application-inspector-content dl {
+    border-block: 1px solid var(--ui-border);
+    padding: 12px 0;
+    margin: 16px 0;
+}
+.application-inspector-content dt {
+    color: var(--ui-muted);
+}
+.application-inspector-content dd {
+    margin: 3px 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.application-context-links {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 20px;
+}
+.application-context-links button {
+    padding: 7px 10px;
+    min-height: 36px;
+    margin: 0;
+    color: var(--ui-ink);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-control-border);
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: left;
+    box-shadow: 0 1px 2px #172b2212;
+}
+.application-context-links button:hover {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary-soft);
+}
+.application-context-policy {
+    border-left: 0;
+    padding-left: 0;
+}
+.application-context-policy strong {
+    font-size: 11px;
+}
+.application-inspector .policy-note {
+    font-size: 11px;
+    margin-top: 12px;
+}
+.application-inspector .policy-note summary {
+    font-size: 11px;
+    padding: 8px 0;
+}
+.application-splitter {
+    background: var(--application-chrome);
+    cursor: col-resize;
+    touch-action: none;
+    border-inline: 1px solid var(--application-divider);
+}
+.application-splitter:hover,
+.application-splitter:focus-visible {
+    background: var(--ui-primary);
+}
+.application-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+.application-resizing * {
+    cursor: col-resize !important;
+}
+@media (max-width: 1100px) {
+    .application-splitter,
+    .application-inspector,
+    .inspector-menu-action {
+        display: none !important;
+    }
+    .application-workspace.integration-page .page-heading {
+        padding-top: 16px;
+    }
+    .application-workspace .application-menu {
+        margin: 0;
+    }
+    .application-workspace:not(.integration-page).application-nav-hidden .main {
+        margin-left: 0;
+        width: 100%;
+    }
+    .application-menu-popup {
+        position: fixed;
+        top: auto;
+        left: 12px;
+        right: auto;
+    }
+}
+@media (max-width: 800px) {
+    .application-menu {
+        flex: 0 0 40px;
+        min-height: 40px;
+        padding: 0 4px;
+    }
+    .application-menu summary {
+        padding: 9px 10px;
+        min-height: 40px;
+    }
+    .application-menu-location {
+        display: none;
+    }
+    .application-menu-popup :is(button, a) {
+        min-height: 44px;
+    }
+}
+/* Both palettes share the same controls, semantic actions and focus treatment. */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --ui-canvas: #1d2621;
+    --ui-surface: #29382f;
+    --ui-ink: #e6eee6;
+    --ui-muted: #d0dfd3;
+    --ui-primary: #93d6b7;
+    --ui-on-primary: #172b22;
+    --ui-primary-hover: #c7ead7;
+    --ui-primary-soft: #294638;
+    --ui-border: #506456;
+    --ui-control-border: #799583;
+    --application-chrome: #253129;
+    --application-panel: #202c24;
+    --application-divider: #506456;
+    --ink: #e6eee6;
+    --text: #e6eee6;
+    --muted: #d0dfd3;
+    --line: #506456;
+    --border: #506456;
+    --surface: #1d2621;
+    --soft: #252f3c;
+    --blue-soft: #294638;
+    --blue-deep: #174734;
+    --green: #93d6b7;
+}
+html[data-theme="dark"] body {
+    background: var(--ui-canvas);
+    color: var(--ui-ink);
+}
+html[data-theme="dark"]
+    :is(
+        .sidebar,
+        .topbar,
+        .content-panel,
+        .help-topic,
+        .fhir-card,
+        .aql-card,
+        .identity-admin-section,
+        .identity-form,
+        .account-dialog,
+        .message,
+        .welcome,
+        .composer,
+        .composer-wrap,
+        .chat-project-form,
+        .artifact-view,
+        .review-detail,
+        .confirmation
+    ) {
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    border-color: var(--ui-border);
+}
+html[data-theme="dark"]
+    :is(
+        .integration-page main > [role="tabpanel"] > h2,
+        .workspace-context,
+        .content-panel th,
+        .integration-page th,
+        .workspace-switcher,
+        .application-workspace .platform-header
+    ) {
+    background: var(--application-chrome);
+    color: var(--ui-ink);
+    border-color: var(--ui-border);
+}
+html[data-theme="dark"] .workspace-switcher a[aria-current="page"],
+html[data-theme="dark"] .workspace-tabs button[aria-selected="true"] {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary);
+    border-color: var(--ui-control-border);
+}
+html[data-theme="dark"]
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea, .content-panel pre, .integration-page pre) {
+    background: #1b2027;
+    color: var(--ui-ink);
+    border-color: var(--ui-control-border);
+    box-shadow: inset 0 1px 2px #00000033;
+}
+html[data-theme="dark"]
+    :is(.content-panel, .integration-page main)
+    button:not(.primary-button):not(.danger-button):not(.artifact-item):not(.review-item),
+html[data-theme="dark"] .content-panel button.secondary,
+html[data-theme="dark"] .content-panel .secondary-button {
+    background: linear-gradient(#374252, #2b3542);
+    color: var(--ui-ink);
+    border-color: var(--ui-control-border);
+    box-shadow:
+        inset 0 1px #ffffff10,
+        0 1px 2px #00000040;
+}
+html[data-theme="dark"] :is(.content-panel, .integration-page main) button:not(:disabled):hover {
+    background: #394d65;
+    color: white;
+}
+html[data-theme="dark"] :is(.primary-button, .new-chat, .send-button, #send) {
+    background: #23614e;
+    color: white;
+    border-color: #6aa2dc;
+}
+html[data-theme="dark"] .integration-page main button.danger-button {
+    background: #392c32;
+    color: #ffb6b6;
+    border-color: #e58b8b;
+}
+html[data-theme="dark"]
+    :is(
+        .welcome h1,
+        .page-intro h1,
+        .brand,
+        .workspace-name,
+        .content-panel h2,
+        .content-panel h3,
+        .content-panel label
+    ) {
+    color: var(--ui-ink);
+}
+html[data-theme="dark"]
+    :is(.welcome .intro, .page-intro p, .platform-label, .empty-list, .sidebar-bottom, .workspace-tabs button) {
+    color: var(--ui-muted);
+}
+html[data-theme="dark"]
+    :is(
+        .suggestions button,
+        .model-item,
+        .artifact-item,
+        .review-item,
+        .fhir-panel,
+        .aql-panel,
+        .model-details,
+        .review-evidence
+    ) {
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    border-color: var(--ui-border);
+}
+html[data-theme="dark"] :is(.message.user, .help-example, #notice) {
+    background: var(--ui-primary-soft);
+    color: var(--ui-ink);
+}
+html[data-theme="dark"] .michael-panel {
+    background: var(--ui-surface);
+    border-color: var(--ui-control-border);
+    color: var(--ui-ink);
+}
+html[data-theme="dark"] .michael-panel::after {
+    background: var(--ui-surface);
+    border-color: var(--ui-control-border);
+}
+html[data-theme="dark"] .michael-panel :is(h2, p, button) {
+    color: var(--ui-ink);
+}
+html[data-theme="dark"] .michael-topics button {
+    background: #294638;
+    border-color: var(--ui-control-border);
+}
+/* Fit work to the pane rather than stretching one form across the viewport. */
+.application-workspace
+    :is(.main, .content-panel, .fhir-panel, .fhir-card, .aql-card, .model-layout, .model-detail, .mapping-layout) {
+    min-width: 0;
+    max-width: 100%;
+}
+.application-workspace .content-panel > * {
+    min-width: 0;
+}
+.application-workspace .content-panel {
+    scrollbar-gutter: stable;
+}
+.application-workspace .page-intro {
+    max-width: none;
+    margin-bottom: 18px;
+}
+.application-workspace .page-intro h1 {
+    font-size: 23px;
+    line-height: 1.3;
+    margin: 2px 0 8px;
+    letter-spacing: -0.4px;
+}
+.application-workspace .page-intro .eyebrow {
+    font-size: 10px;
+    margin: 0 0 7px;
+}
+.application-workspace .content-panel :is(.identity-form, .identity-admin-section) {
+    padding: 16px;
+    margin: 0 0 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: 5px;
+    background: var(--ui-surface);
+}
+.application-workspace .identity-user {
+    padding: 12px 0;
+}
+.application-workspace .identity-form fieldset,
+.application-workspace .identity-user fieldset {
+    padding: 8px 10px;
+    margin: 10px 0;
+    gap: 6px 14px;
+}
+.application-workspace .identity-user fieldset label,
+.application-workspace .identity-form fieldset label {
+    min-height: 28px;
+    font-size: 12px;
+}
+.application-workspace .identity-actions {
+    gap: 6px;
+}
+.application-workspace .identity-actions button {
+    margin: 0;
+}
+.application-workspace #owner-signup-settings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: 5px;
+}
+.application-workspace #owner-signup-settings label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.application-workspace #owner-signup-settings input {
+    min-height: 0;
+    width: auto;
+    margin: 0;
+}
+.application-workspace #save-signup-settings {
+    flex: 0 0 auto;
+    width: auto;
+}
+.application-workspace .content-panel :is(.confirmation, .fhir-card, .aql-card, .help-topic) {
+    border-radius: 5px;
+    padding: 16px;
+}
+.application-workspace .content-panel :is(pre, code) {
+    overflow-wrap: anywhere;
+}
+@media (min-width: 801px) and (pointer: fine) {
+    .application-workspace .content-panel button:not(.artifact-item):not(.review-item),
+    .application-workspace .identity-form button,
+    .application-workspace.integration-page main button {
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+    .application-workspace .content-panel :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        min-height: 36px;
+        padding: 7px 10px;
+    }
+    .application-workspace .content-panel textarea {
+        padding: 8px 10px;
+    }
+    .application-workspace .content-panel :is(input[type="checkbox"], input[type="radio"]) {
+        min-height: 0;
+    }
+    .application-workspace .identity-form > label {
+        margin: 5px 0;
+    }
+    .application-workspace .content-panel :is(th, td) {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .application-workspace .workspace-tabs button {
+        min-height: 38px;
+        padding-block: 8px;
+    }
+}
+@media (min-width: 1500px) {
+    .application-workspace #panel-accounts:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+        gap: 16px;
+        align-content: start;
+    }
+    .application-workspace #panel-accounts > * {
+        grid-column: 1 / -1;
+        max-width: none;
+        margin: 0;
+    }
+    .application-workspace #invite-user-form {
+        grid-column: 1;
+        grid-row: 4;
+    }
+    .application-workspace #identity-user-section {
+        grid-column: 2;
+        grid-row: 4;
+    }
+    .application-workspace #service-account-form {
+        grid-column: 1;
+        grid-row: 6;
+    }
+    .application-workspace #identity-service-section {
+        grid-column: 2;
+        grid-row: 6;
+    }
+}
+html[data-theme="dark"] .sign-in {
+    background: #23614e;
+    color: white;
+}
+html[data-theme="dark"] :is(.text-button, .icon-button) {
+    color: var(--ui-primary);
+}
+html[data-theme="dark"] .settings-scope {
+    background: var(--application-chrome);
+    color: var(--ui-ink);
+}
+
+@media (max-width: 800px) {
+    .application-workspace .workspace-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+    }
+    .application-workspace .workspace-tabs button {
+        font-size: 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 4px;
+        gap: 4px;
+    }
+    .application-workspace .workspace-tabs button::after {
+        content: attr(data-short-label);
+        font-size: 10px;
+    }
+}
+/* One frame and type contract for both workspace documents. */
+.application-workspace {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1.5;
+    font-optical-sizing: auto;
+}
+.application-workspace .application-titlebar {
+    display: flex;
+    align-items: center;
+    flex: 0 0 52px;
+    width: 100%;
+    min-height: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0 16px;
+    gap: 20px;
+    border: 0;
+    border-bottom: 1px solid var(--application-divider);
+    background: var(--application-panel);
+    color: var(--ui-ink);
+}
+.application-brand-group {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex: 0 0 auto;
+}
+.application-titlebar .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.15;
+    color: var(--ui-ink);
+    text-decoration: none;
+}
+.application-titlebar .brand-symbol {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+}
+.application-titlebar .brand-symbol svg {
+    width: 22px;
+    height: 22px;
+}
+.application-titlebar .brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    margin-top: 2px;
+}
+.application-titlebar .topbar-left {
+    min-width: 0;
+    flex: 1;
+}
+.application-titlebar .workspace-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+}
+.application-titlebar > .application-workspace-title {
+    flex: 1;
+}
+.application-titlebar .account {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    max-width: none;
+    font-size: 12px;
+}
+.application-titlebar :is(.sign-in, .text-button) {
+    min-height: 32px;
+    padding: 5px 9px;
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+}
+.application-titlebar .application-account-status:empty {
+    display: none;
+}
+.application-workspace .application-menu {
+    flex-shrink: 0;
+}
+.application-workspace .application-body {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    height: auto;
+    flex: 1;
+    margin: 0;
+    overflow: hidden;
+}
+.application-workspace .application-body > main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: hidden;
+    background: var(--ui-surface);
+}
+.application-workspace .application-navigation {
+    min-width: 0;
+    background: var(--application-panel);
+    color: var(--ui-ink);
+}
+.application-workspace .application-navigation .platform-label {
+    margin: 0 0 12px;
+    font-size: 10px;
+}
+.application-workspace .application-navigation [role="tab"] {
+    font-size: 12px;
+    font-family: var(--ui-font);
+    font-weight: 600;
+    line-height: 18px;
+}
+.application-workspace
+    :is(input, select, button, label, summary, textarea:not([spellcheck="false"]), .michael-companion) {
+    font-family: var(--ui-font);
+}
+.application-workspace :is(.content-panel, .integration-layout main) textarea:not([spellcheck="false"]) {
+    font-family: var(--ui-font) !important;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.application-workspace :is(pre, code, textarea[spellcheck="false"]) {
+    font-family: var(--ui-mono) !important;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.application-workspace :is(.content-panel, .integration-layout main) {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.application-workspace :is(.page-intro h1, .page-heading h1) {
+    font-family: var(--ui-font);
+    font-size: 21px;
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+}
+.application-workspace :is(.content-panel, .integration-layout main) h2 {
+    font-family: var(--ui-font);
+    font-size: 16px;
+    line-height: 1.4;
+}
+.application-workspace :is(.content-panel, .integration-layout main) h3 {
+    font-family: var(--ui-font);
+    font-size: 14px;
+    line-height: 1.4;
+}
+.application-workspace :is(.content-panel, .integration-layout main) label {
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+.application-workspace.integration-page .page-heading {
+    margin: 0;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-surface);
+}
+.application-workspace.integration-page .page-heading h1 {
+    margin: 0 0 5px;
+}
+.application-workspace.integration-page .page-heading p {
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: 13px;
+}
+.application-workspace.integration-page main > [role="tabpanel"] {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.application-workspace.integration-page .workspace-context {
+    border-inline: 0;
+}
+.application-workspace.integration-page #notice {
+    border-right: 0;
+}
+@media (min-width: 1101px) {
+    .application-workspace .application-body {
+        display: grid;
+        grid-template-columns: var(--application-left) 6px minmax(0, 1fr) 6px var(--application-right);
+    }
+    .application-workspace.application-nav-hidden .application-body {
+        grid-template-columns: 0 0 minmax(0, 1fr) 6px var(--application-right);
+    }
+    .application-workspace.application-context-hidden .application-body {
+        grid-template-columns: var(--application-left) 6px minmax(0, 1fr) 0 0;
+    }
+    .application-workspace.application-nav-hidden.application-context-hidden .application-body {
+        grid-template-columns: 0 0 minmax(0, 1fr) 0 0;
+    }
+    .application-workspace .application-body > .application-navigation {
+        position: static;
+        inset: auto;
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        height: 100%;
+        padding: 14px 10px;
+        overflow: auto;
+        transform: none;
+        border: 0;
+        box-shadow: none;
+    }
+    .application-workspace .application-body > .application-splitter {
+        position: static;
+        inset: auto;
+        width: auto;
+        min-width: 0;
+        height: 100%;
+    }
+    .application-workspace .application-body > .application-splitter-left {
+        grid-column: 2;
+    }
+    .application-workspace .application-body > main {
+        grid-column: 3;
+    }
+    .application-workspace .application-body > .application-splitter-right {
+        grid-column: 4;
+    }
+    .application-workspace .application-body > .application-inspector {
+        position: static;
+        inset: auto;
+        grid-column: 5;
+        width: auto;
+        height: 100%;
+    }
+    .application-workspace .application-navigation [role="tablist"] {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+    .application-workspace .application-navigation [role="tab"] {
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+        margin: 0;
+        padding: 8px 10px;
+        text-align: left;
+        white-space: normal;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        color: var(--ui-muted);
+    }
+    .application-workspace .application-navigation [role="tab"][aria-selected="true"] {
+        background: var(--ui-surface);
+        border-color: var(--ui-border);
+        color: var(--ui-primary);
+        box-shadow:
+            inset 3px 0 var(--ui-primary),
+            0 1px 2px #172b2214;
+    }
+}
+@media (min-width: 801px) and (pointer: fine) {
+    .application-workspace
+        :is(.content-panel, .integration-layout main)
+        :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 13px;
+    }
+    .application-workspace :is(.content-panel, .integration-layout main) button:not(.artifact-item):not(.review-item) {
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+@media (max-width: 1100px) {
+    .application-workspace .application-titlebar {
+        gap: 10px;
+    }
+    .application-workspace .application-body {
+        display: flex;
+        flex-direction: column;
+    }
+    .application-workspace .application-body > .application-navigation {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        max-height: 32dvh;
+        padding: 6px 10px;
+        overflow: auto;
+        flex: 0 0 auto;
+        transform: none;
+        border: 0;
+        border-bottom: 1px solid var(--ui-border);
+        box-shadow: none;
+    }
+    .application-workspace .application-navigation .platform-label,
+    .application-workspace .application-navigation .sidebar-bottom {
+        display: none;
+    }
+    .application-workspace .application-navigation [role="tablist"] {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        overflow: auto;
+        background: transparent;
+        border: 0;
+    }
+    .application-workspace .application-body > main {
+        width: 100%;
+        margin: 0;
+    }
+    .application-workspace .application-menu-popup {
+        max-height: calc(100dvh - 140px);
+        overflow: auto;
+    }
+}
+@media (max-width: 800px) {
+    .application-workspace .application-titlebar {
+        flex-basis: 96px;
+        height: 96px;
+        padding: 7px 10px;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-content: center;
+    }
+    .application-brand-group {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .application-titlebar .brand {
+        font-size: 15px;
+    }
+    .application-titlebar .workspace-switcher a {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+    .application-titlebar :is(.topbar-left, .application-workspace-title) {
+        flex: 1;
+    }
+    .application-titlebar .account {
+        gap: 5px;
+    }
+    .application-titlebar #user-name {
+        max-width: 95px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .application-titlebar #toggle-sidebar {
+        min-height: 32px;
+        min-width: 32px;
+    }
+    .application-workspace .application-navigation [role="tablist"] {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        overflow: visible;
+    }
+    .application-workspace .application-navigation [role="tab"] {
+        min-height: 44px;
+        min-width: 0;
+        padding: 5px;
+        white-space: normal;
+        line-height: 1.3;
+    }
+    .application-workspace .workflow-nav [role="tab"] {
+        font-size: 11px;
+    }
+}
+.application-workspace :is(input, select, textarea) {
+    font-weight: 400;
+}
+.application-workspace textarea:not([spellcheck="false"]) {
+    font-size: 13px;
+    line-height: 1.5;
+}
+.application-workspace .welcome h1 {
+    font-family: var(--ui-font);
+    font-size: 23px;
+    line-height: 1.3;
+}
+.application-titlebar .sign-in {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-primary);
+    border-radius: 4px;
+    background: #23614e;
+    color: #fff;
+    font-family: var(--ui-font);
+    font-weight: 600;
+    text-decoration: none;
+}
+.application-titlebar .text-button {
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ui-primary);
+    font-family: var(--ui-font);
+    font-weight: 600;
+    box-shadow: none;
+    cursor: pointer;
+}
+.application-workspace :is(.page-intro p, .page-heading p) {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.application-workspace .content-panel {
+    padding: 20px;
+}
+.application-workspace .mapping-prompt-panel textarea {
+    padding: 8px 10px;
+    margin-top: 5px;
+}
+.application-workspace .mapping-prompt-panel label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+.application-workspace .mapping-prompt-panel input[type="checkbox"] {
+    width: auto;
+    min-width: 13px;
+    min-height: 0;
+    flex: 0 0 auto;
+    margin: 2px 0 0;
+    padding: 0;
+}
+.application-workspace .mapping-prompt-panel .primary-button {
+    background: #23614e;
+    color: white;
+    border: 1px solid #1a4f3e;
+}
+.application-workspace .mapping-prompt-panel .primary-button:not(:disabled):hover {
+    background: #174734;
+    color: white;
+}
+.application-workspace [role="tabpanel"]:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
+}
+
+.application-workspace .application-navigation .platform-label {
+    display: block;
+    padding: 0;
+    margin: 0 0 12px;
+    color: var(--ui-muted);
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 15px;
+    letter-spacing: 0.08em;
+}
+.application-workspace .application-navigation [role="tab"] {
+    gap: 10px;
+}
+.application-workspace .application-navigation [role="tab"] svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+@media (max-width: 1100px) {
+    .application-workspace .application-navigation .platform-label {
+        display: none;
+    }
+}
+@media (max-width: 800px) {
+    .application-workspace .application-navigation [role="tab"] {
+        font-size: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+    }
+    .application-workspace .application-navigation [role="tab"]::after {
+        content: attr(data-short-label);
+        font-size: 10px;
+        line-height: 12px;
+    }
+}
+
+@media (max-width: 800px) {
+    .application-workspace .application-body {
+        position: relative;
+    }
+    .application-workspace .application-body > .application-navigation.open {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: min(360px, 100%);
+        height: 100%;
+        max-height: 100%;
+        z-index: 30;
+        overflow: auto;
+        border-right: 1px solid var(--ui-border);
+        box-shadow: 8px 0 24px #172b2222;
+    }
+    .application-workspace .application-navigation.open > :is(.workspace-tabs, .new-chat, .sidebar-label) {
+        flex-shrink: 0;
+    }
+    .application-workspace .application-navigation.open #conversations {
+        flex: 1 1 auto;
+        min-height: 100px;
+        max-height: none;
+        overflow: auto;
+    }
+}
+
+@media (min-width: 1101px) {
+    .application-workspace .application-splitter {
+        position: fixed;
+        top: 86px;
+        bottom: 0;
+        width: 6px;
+        z-index: 5;
+    }
+    .application-workspace .application-splitter-left {
+        left: var(--application-left);
+    }
+    .application-workspace .application-splitter-right {
+        right: var(--application-right);
+    }
+}
+
+/* Workspace identity: forest green controls, warm orange landmarks and calm neutral surfaces. */
+.application-titlebar {
+    border-bottom-color: var(--ui-accent-solid);
+}
+.application-titlebar .brand-symbol {
+    background: var(--ui-accent-solid);
+    color: #fff;
+}
+.topbar {
+    border-top-color: var(--ui-border);
+}
+.workspace-tabs button[aria-selected="true"] {
+    box-shadow: none;
+}
+html[data-theme="dark"] {
+    --ui-accent: #ffc18d;
+    --ui-accent-soft: #453326;
+}
+
+/* Quiet actions: visible labels and focus, with weight reserved for the primary action. */
+.application-workspace
+    :is(.content-panel, .identity-form, .integration-layout main)
+    button:not(.artifact-item):not(.review-item) {
+    box-shadow: none;
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+}
+.application-workspace .content-panel :is(button.secondary, .secondary-button) {
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+}
+.application-workspace .content-panel :is(button.secondary, .secondary-button):not(:disabled):hover {
+    background: var(--ui-primary-soft);
+}
+.application-workspace .application-navigation .new-chat {
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 38px;
+    margin-top: 12px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ui-primary);
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+}
+.application-workspace .application-navigation .new-project {
+    min-height: 34px;
+    margin-top: 2px;
+    color: var(--ui-muted);
+    font-weight: 500;
+}
+.application-workspace .application-navigation .new-project svg {
+    width: 18px;
+    height: 18px;
+}
+.application-workspace .application-navigation .new-chat:not(:disabled):hover {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary-hover);
+}
+.application-workspace .application-navigation [role="tab"][aria-selected="true"] {
+    background: var(--ui-primary-soft);
+    box-shadow: none;
+}
+.application-workspace .project-actions {
+    gap: 2px;
+    padding: 0 0 4px;
+}
+.application-workspace .project-actions button {
+    min-height: 30px;
+    padding: 4px 7px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ui-muted);
+    box-shadow: none;
+    font-size: 12px;
+    line-height: 20px;
+}
+.application-workspace .project-actions button:hover {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary-hover);
+}
+.application-workspace .project-actions button:last-child:hover {
+    color: var(--ui-danger);
+}
+.application-workspace .conversation-row.selected {
+    background: var(--ui-primary-soft);
+}
+@media (min-width: 1101px) and (pointer: fine) {
+    .application-workspace .application-navigation [role="tab"] {
+        min-height: 36px;
+        padding: 7px 10px;
+        border-radius: 5px;
+    }
+    .application-workspace .application-navigation .sidebar-label {
+        margin-top: 18px;
+    }
+    .application-workspace .conversation-row button {
+        min-height: 32px;
+        padding-block: 6px;
+    }
+    .application-workspace .conversation-row :is(.move-chat, .delete-chat) {
+        min-width: 28px;
+        min-height: 32px;
+        padding: 4px;
+    }
+}
+@media (pointer: coarse), (max-width: 600px) {
+    .application-workspace .application-navigation :is(.new-chat, .project-actions button),
+    .application-workspace .conversation-row button {
+        min-height: 44px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .application-workspace button {
+        transition: none;
+    }
+}
+
+.application-workspace .quiet-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    padding: 6px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+    box-shadow: none;
+}
+.application-workspace :is(.quiet-icon, .new-chat) svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+.application-workspace .quiet-icon:not(:disabled):hover {
+    background: var(--ui-primary-soft, #edf4ee);
+    color: var(--ink);
+}
+.application-workspace .quiet-icon.delete-chat:not(:disabled):hover {
+    color: #a52222;
+}
+@media (pointer: coarse), (max-width: 600px) {
+    .application-workspace .quiet-icon {
+        flex-basis: 44px;
+        min-width: 44px;
+        width: 44px;
+        height: 44px;
+    }
+}
+
+.application-workspace .sidebar-project-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 14px 0 8px;
+}
+.application-workspace .sidebar-project-toolbar .sidebar-label {
+    margin: 0;
+    padding: 0 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 600;
+}
+.application-workspace .sidebar-create-actions {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+.application-workspace .application-navigation .sidebar-create-actions .new-chat {
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 6px;
+    gap: 0;
+    font-size: 0;
+    line-height: 0;
+}
+@media (min-width: 1101px) and (pointer: fine) {
+    .application-workspace .application-navigation .workspace-tabs {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+    }
+    .application-workspace .application-navigation .workspace-tabs [role="tab"] {
+        flex: 1 0 28px;
+        max-width: 40px;
+        justify-content: center;
+        min-width: 0;
+        min-height: 36px;
+        height: 36px;
+        padding: 6px;
+        gap: 0;
+        font-size: 0;
+        line-height: 0;
+    }
+    .application-workspace .application-navigation .workspace-tabs [role="tab"][aria-selected="true"] {
+        box-shadow: none;
+    }
+    .application-workspace .chat-project > summary {
+        padding-block: 6px;
+    }
+}
+@media (pointer: coarse), (max-width: 600px) {
+    .application-workspace .application-navigation .sidebar-create-actions .new-chat {
+        min-width: 44px;
+        width: 44px;
+        min-height: 44px;
+        height: 44px;
+    }
+}
