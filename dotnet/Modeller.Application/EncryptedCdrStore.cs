@@ -8,7 +8,7 @@ namespace Modeller.Application;
 public sealed class FileGate:IDisposable
 {
     private readonly FileStream stream;
-    public FileGate(string path,bool wait=true){SnapshotRepository.Safe(path);stream=new FileStream(path,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.ReadWrite);if(!OperatingSystem.IsLinux())throw new ProcessingException("LINUX_RUNTIME_REQUIRED");if(Flock(stream.SafeFileHandle.DangerousGetHandle().ToInt32(),wait?2:6)!=0){stream.Dispose();throw new ProcessingException("STORE_LOCK_BUSY");}}
+    public FileGate(string path,bool wait=true){SnapshotRepository.Safe(path);if(!OperatingSystem.IsLinux())throw new ProcessingException("LINUX_RUNTIME_REQUIRED");var deadline=System.Diagnostics.Stopwatch.StartNew();while(true){try{stream=new FileStream(path,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);break;}catch(IOException){if(!wait||deadline.Elapsed>TimeSpan.FromSeconds(30))throw new ProcessingException("STORE_LOCK_BUSY");Thread.Sleep(10);}}if(Flock(stream.SafeFileHandle.DangerousGetHandle().ToInt32(),wait?2:6)!=0){stream.Dispose();throw new ProcessingException("STORE_LOCK_BUSY");}}
     public void Dispose(){Flock(stream.SafeFileHandle.DangerousGetHandle().ToInt32(),8);stream.Dispose();}
     [DllImport("libc",EntryPoint="flock",SetLastError=true)]private static extern int Flock(int descriptor,int operation);
 }

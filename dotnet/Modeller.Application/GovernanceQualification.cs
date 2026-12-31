@@ -18,6 +18,14 @@ public static class GovernanceQualification
         return new JsonObject{["schema"]=1,["standard"]=standard,["project"]=project,["project_sha256"]=Data.Hash(Data.Canonical(repository.Project(project))),["files"]=files,["policy"]=Policy,["executor_sha256"]=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(assembly))),["native_scope"]=standard=="FHIR"?"R4 4.0.1; SUSHI and HL7 Validator; external terminology not assumed":"RM 1.0.2; ADL/OET/OPT 1.4 bounded legacy; not full AOM"};
     }
     public static string Digest(JsonObject manifest)=>Data.Hash(Data.Canonical(manifest));
+    public static JsonObject Retain(JsonObject report){
+        var root=Environment.GetEnvironmentVariable("GOVERNANCE_RECEIPT_PATH")??Path.Combine(Path.GetDirectoryName(Environment.GetEnvironmentVariable("GOVERNANCE_DATABASE_PATH")??"/data/governance/audit.sqlite")!,"native-receipts");
+        if(!Path.IsPathFullyQualified(root))throw new ProcessingException("GOVERNANCE_RECEIPT_PATH_INVALID");SnapshotRepository.Safe(root);Directory.CreateDirectory(root);
+        var bytes=System.Text.Encoding.UTF8.GetBytes(report.ToJsonString());var hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));var file=Path.Combine(root,hash+".json");SnapshotRepository.Safe(file);
+        if(!File.Exists(file)){try{EncryptedCdrStore.WritePrivate(file,bytes);}catch(IOException)when(File.Exists(file)){}}
+        if(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)))!=hash)throw new ProcessingException("GOVERNANCE_RECEIPT_INTEGRITY_FAILED");
+        var summary=(JsonObject)report.DeepClone();summary.Remove("native_receipts");summary.Remove("manifest");summary["native_receipt_sha256"]=hash;summary["native_receipt_id"]=hash+".json";summary["native_receipt_count"]=(report["native_receipts"] as JsonArray)?.Count??0;return summary;
+    }
     public static async Task<JsonObject> Execute(SnapshotRepository repository,JsonObject source,JsonObject manifest,StandardsGateway gateway,string tenant,CancellationToken cancellation){
         var project=S(source,"project");var path=S(source,"path");var standard=KnowledgeCorpus.Text(source,"standard","openEHR");var artifact=repository.Artifact(project,path,S(source,"revision"));var artifacts=repository.Artifacts(project).OfType<JsonObject>().ToArray();var checks=new JsonArray();var receipts=new JsonArray();
         void Check(string name,bool ok,string reason)=>checks.Add(new JsonObject{["name"]=name,["status"]=ok?"PASS":"INCOMPLETE",["reason"]=reason});
