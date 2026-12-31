@@ -655,3 +655,5 @@ Initial public release.
 - Audit denied governance decisions separately and distinguish invalid native evidence from incomplete release prerequisites.
 
 - Validate ACTION transition alternatives as complete code combinations instead of requiring all alternatives simultaneously.
+
+- Validate explicit FHIR observation groups against stored profiles, resolved subjects, repeated instants and selected inpatient context, with native Bundle checks reported separately.

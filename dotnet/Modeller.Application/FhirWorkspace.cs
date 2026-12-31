@@ -45,6 +45,13 @@ public sealed class FhirWorkspace(SnapshotRepository repository,StandardsGateway
         var args=Parse(S(input,"arguments","{}"));NoSecrets(args);var project=(JsonObject)Project(id)["project"]!;
         var category=tool switch{"fhir_fsh_compile"=>"fsh","fhir_example_generate"=>"examples",_=>tool[5..]};if(category=="fsh")action="compile";if(category=="examples")action="generate";
         if(action is "save" or "install" or "import" or "submit" or "sync" or "build" or "publish" or "prepare-confirmation")write(id);
+        if(category=="artifact"&&action=="validate-group"){
+            var bundle=args["content"] is JsonObject value?(JsonObject)value.DeepClone():Parse(Data.Required(args,"content"));
+            var profiles=repository.Artifacts(id).OfType<JsonObject>().Where(a=>S(a,"path").StartsWith("fhir/",StringComparison.Ordinal)&&S(a,"path").EndsWith(".json",StringComparison.Ordinal)).Select(a=>Parse(S(a,"content"))).Where(p=>S(p,"resourceType")=="StructureDefinition").ToArray();
+            var group=FhirGroupValidation.Check(bundle,args,profiles);
+            var native=await gateway.Fhir("artifact.validate",new JsonObject{["project"]=project.DeepClone(),["content"]=bundle,["profiles"]=new JsonArray(profiles.Select(p=>(JsonNode)p.DeepClone()).ToArray())},tenant,cancellation);
+            return new JsonObject{["group"]=group,["native"]=native,["valid"]=group["groupValid"]?.GetValue<bool>()==true&&native["structuralValid"]?.GetValue<bool>()==true,["publicationReady"]=false,["clinicalApproval"]=false,["basis"]="Group assertions and actual native Bundle validation are separate from release qualification and clinical assessment."};
+        }
         if(category=="artifact"&&action is "get" or "history" or "search" or "save"){
             if(action=="search"){var query=S(args,"query");var items=new JsonArray(repository.Artifacts(id).OfType<JsonObject>().Where(a=>S(a,"path").StartsWith("fhir/",StringComparison.Ordinal)&&a.ToJsonString().Contains(query,StringComparison.OrdinalIgnoreCase)).Select(a=>(JsonNode)a.DeepClone()).ToArray());return new JsonObject{["items"]=items,["total"]=items.Count};}
             var path=ArtifactPath(Data.Required(args,"path"));

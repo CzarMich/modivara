@@ -5746,7 +5746,8 @@
               "save",
               "validate",
               "diff",
-              "history"
+              "history",
+              "validate-group"
             ]
           },
           "projectId": {
