@@ -21,6 +21,13 @@ void Reject(Action action,string code){try{action();throw new Exception("REJECTI
 async Task RejectAsync(Func<Task> action,string code){try{await action();throw new Exception("REJECTION_MISSING: "+code);}catch(ProcessingException e){Check(e.Code==code,"expected "+code+" got "+e.Code);}}
 string S(JsonObject o,string key)=>KnowledgeCorpus.Text(o,key);
 try{
+    var resourceRoot=Environment.GetEnvironmentVariable("MODELLER_RESOURCE_ROOT");
+    if(string.IsNullOrEmpty(resourceRoot)){
+        var directory=new DirectoryInfo(Directory.GetCurrentDirectory());
+        while(directory is not null&&!File.Exists(Path.Combine(directory.FullName,"resources","terminology","openehr_terminology.json")))directory=directory.Parent;
+        if(directory is null)throw new DirectoryNotFoundException("Application tests require the checked-out resources directory.");
+        Environment.SetEnvironmentVariable("MODELLER_RESOURCE_ROOT",Path.Combine(directory.FullName,"resources"));
+    }
     Environment.SetEnvironmentVariable("MODELLER_DRAFT_UID_PATH",Path.Combine(root,"draft-uids"));
     Environment.SetEnvironmentVariable("GOVERNANCE_DATABASE_DRIVER","sqlite");Environment.SetEnvironmentVariable("GOVERNANCE_DATABASE_PATH",Path.Combine(root,"audit.sqlite"));Environment.SetEnvironmentVariable("GOVERNANCE_ENABLED","true");Environment.SetEnvironmentVariable("MODEL_REPOSITORY_PROVIDER","filesystem");Environment.SetEnvironmentVariable("MODEL_REPOSITORY_WRITE_ENABLED","true");Environment.SetEnvironmentVariable("OPENEHR_ENGINE_URL",null);
     var agent=new ModellingIdentity("agent-fixture","shared",true,[],false,["modeller"]);var human=new ModellingIdentity("human-fixture","shared",true,[],false,["modeller","reviewer","approver"],true,"interactive_local");

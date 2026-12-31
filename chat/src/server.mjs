@@ -690,7 +690,12 @@ export function createApplication(
                         await reviews.request(
                             session,
                             "GET",
-                            "/api/v1/reviews?project=" + encodeURIComponent(project) + "&offset=" + Number(offset) + "&standard=" + standard,
+                            "/api/v1/reviews?project=" +
+                                encodeURIComponent(project) +
+                                "&offset=" +
+                                Number(offset) +
+                                "&standard=" +
+                                standard,
                         ),
                     );
                 }
@@ -727,7 +732,10 @@ export function createApplication(
                     return json(res, 200, await reviews.request(session, "GET", "/api/v1/reviews" + suffix));
                 if (/^\/[a-f0-9]{64}\/validate$/.test(suffix) && req.method === "POST" && !url.search) {
                     const input = await body(req, ["expectedSequence"], "Invalid qualification request.", 4096);
-                    if (!Number.isSafeInteger(input.expectedSequence) || input.expectedSequence < 1) throw Object.assign(new Error("Reload this exact revision before validation."), { status: 400 });
+                    if (!Number.isSafeInteger(input.expectedSequence) || input.expectedSequence < 1)
+                        throw Object.assign(new Error("Reload this exact revision before validation."), {
+                            status: 400,
+                        });
                     return json(res, 200, await reviews.request(session, "POST", "/api/v1/reviews" + suffix, input));
                 }
                 if (/^\/[a-f0-9]{64}\/transitions$/.test(suffix) && req.method === "POST" && !url.search) {
@@ -737,7 +745,10 @@ export function createApplication(
                         typeof input !== "object" ||
                         Array.isArray(input) ||
                         Object.keys(input).some(
-                            (key) => !["state", "expectedSequence", "comment", "validationDigest", "assessment"].includes(key),
+                            (key) =>
+                                !["state", "expectedSequence", "comment", "validationDigest", "assessment"].includes(
+                                    key,
+                                ),
                         ) ||
                         typeof input.state !== "string" ||
                         !Number.isSafeInteger(input.expectedSequence) ||

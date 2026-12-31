@@ -2341,7 +2341,11 @@ LIMIT 100</textarea
                             value="default"
                             pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,79}"
                             required
-                        /><label for="review-standard">Standard</label><select id="review-standard"><option value="openEHR">openEHR</option><option value="FHIR">FHIR</option></select><button id="review-load" disabled>Load reviews</button>
+                        /><label for="review-standard">Standard</label
+                        ><select id="review-standard">
+                            <option value="openEHR">openEHR</option>
+                            <option value="FHIR">FHIR</option></select
+                        ><button id="review-load" disabled>Load reviews</button>
                     </form>
                     <div class="review-layout">
                         <section aria-label="Model revisions">
@@ -2367,7 +2371,9 @@ LIMIT 100</textarea
                                 <summary>Validation evidence</summary>
                                 <p id="review-validation-status"></p>
                                 <pre id="review-validation"></pre>
-                                <button id="review-refresh-validation" type="button" hidden>Run native qualification</button>
+                                <button id="review-refresh-validation" type="button" hidden>
+                                    Run native qualification
+                                </button>
                             </details>
                             <details>
                                 <summary>Audit history</summary>
@@ -2378,10 +2384,18 @@ LIMIT 100</textarea
                                 <p id="review-action-note"></p>
                                 <fieldset id="review-assessment" hidden>
                                     <legend>Independent requirement assessment</legend>
-                                    <label><input id="review-include-assessment" type="checkbox" /> Record my assessment of every requirement for this exact manifest</label>
-                                    <p>This records your judgement, not an automated coverage score. Choose each outcome and explain it. Validation and approval remain separate.</p>
+                                    <label
+                                        ><input id="review-include-assessment" type="checkbox" /> Record my assessment
+                                        of every requirement for this exact manifest</label
+                                    >
+                                    <p>
+                                        This records your judgement, not an automated coverage score. Choose each
+                                        outcome and explain it. Validation and approval remain separate.
+                                    </p>
                                     <div id="review-requirement-rows"></div>
-                                    <label for="review-terminology-rationale">Terminology suitability and edition review</label>
+                                    <label for="review-terminology-rationale"
+                                        >Terminology suitability and edition review</label
+                                    >
                                     <textarea id="review-terminology-rationale" maxlength="4000" rows="3"></textarea>
                                 </fieldset>
                                 <label for="review-decision">Available action</label
