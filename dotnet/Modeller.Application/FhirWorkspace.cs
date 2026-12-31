@@ -58,7 +58,14 @@ public sealed class FhirWorkspace(SnapshotRepository repository,StandardsGateway
             if(action=="get")return repository.Artifact(id,path,args["revision"]?.GetValue<string>());if(action=="history")return new JsonObject{["items"]=repository.History(id,path)};
             var content=Data.Required(args,"content");var representation=S(args,"representation","authored");if(!new[]{"authored","imported","generated","example"}.Contains(representation))throw new ProcessingException("FHIR_REPRESENTATION_INVALID");
             var format=S(args,"format",Path.GetExtension(path).TrimStart('.'));if(!new[]{"json","xml","fsh","yaml","md"}.Contains(format)||format=="xml"&&representation!="imported")throw new ProcessingException("FHIR_FORMAT_UNSUPPORTED");
-            JsonObject? inspection=null;if(format=="json")inspection=await gateway.Fhir("artifact.inspect",new JsonObject{["content"]=content,["project"]=project.DeepClone()},tenant,cancellation);
+            var governanceDocument=path==GovernanceAssessment.ContractPath("FHIR")||path=="fhir/terminology/qualification-lock.json"||path.StartsWith("fhir/terminology/catalogue/",StringComparison.Ordinal);
+            if(governanceDocument){
+                if(format!="json"||representation!="authored")throw new ProcessingException("FHIR_GOVERNANCE_DOCUMENT_FORMAT_REQUIRED");
+                var document=Data.ParseStrict(System.Text.Encoding.UTF8.GetBytes(content)) as JsonObject??throw new ProcessingException("FHIR_GOVERNANCE_DOCUMENT_INVALID");
+                if(path.StartsWith("fhir/terminology/catalogue/",StringComparison.Ordinal))TerminologyWorkspace.Record(document);
+                else if(document["schema"]?.GetValue<int>()!=1)throw new ProcessingException("FHIR_GOVERNANCE_DOCUMENT_INVALID");
+            }
+            JsonObject? inspection=null;if(format=="json"&&!governanceDocument)inspection=await gateway.Fhir("artifact.inspect",new JsonObject{["content"]=content,["project"]=project.DeepClone()},tenant,cancellation);
             var metadata=new JsonObject{["standard"]="FHIR",["representation"]=representation,["format"]=format,["fhirVersion"]=project["fhirVersion"]!.DeepClone(),["sourceClaims"]=args["provenance"]?.DeepClone()??new JsonObject(),["clinicalApproval"]=false,["inspection"]=inspection?["identity"]?.DeepClone()??new JsonObject(),["inspectionStatus"]=format=="json"?"inspected-not-validated":"not-run"};
             if(representation=="imported"&&args["expectedRevision"] is not null)throw new ProcessingException("FHIR_ORIGINAL_IMMUTABLE");return repository.Save(id,path,content,FhirRevisionIdentity.Metadata(repository,tenant,id,path,content,metadata),args["expectedRevision"]?.GetValue<string>());
         }

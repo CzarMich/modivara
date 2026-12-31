@@ -174,3 +174,19 @@ test("mapping-model confirmation assertions bind the exact human decision and re
     assert.equal(claims.body_sha256, createHash("sha256").update(JSON.stringify(input)).digest("hex"));
     await assert.rejects(client.request(session(), "POST", target + "/forged", input), /Invalid review operation/);
 });
+
+
+test("qualification refresh binds its exact request and forwards structured review evidence without creating an approval tool", async () => {
+    const captured = [];
+    const client = new ReviewClient(config(), async (url, options) => {
+        captured.push({ url, options });
+        return new Response('{"state":"REVIEWED"}', { headers: { "Content-Type": "application/json" } });
+    });
+    const target = "/api/v1/reviews/" + "b".repeat(64);
+    await client.request(session(), "POST", target + "/validate", { expectedSequence: 4 });
+    const assessment = { manifestHash: "a".repeat(64), terminologyRationale: "WORKFLOW_TEST", requirements: [{ id: "R1", decision: "not_satisfied", rationale: "An explicit human judgement" }] };
+    await client.request(session(), "POST", target + "/transitions", { state: "REVIEWED", expectedSequence: 5, comment: "Review", assessment });
+    assert.deepEqual(JSON.parse(captured[1].options.body).assessment, assessment);
+    assert.equal(JSON.parse(Buffer.from(captured[0].options.headers.Authorization.split(".")[1], "base64url")).target, target + "/validate");
+    await assert.rejects(() => client.request(session(), "POST", target + "/approve-without-review", {}), /Invalid review operation/);
+});

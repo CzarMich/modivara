@@ -670,13 +670,16 @@ export function createApplication(
                 const suffix = path.slice("/chat/api/reviews".length);
                 if (req.method === "GET" && suffix === "") {
                     const project = url.searchParams.get("project"),
-                        offset = url.searchParams.get("offset") || "0";
+                        offset = url.searchParams.get("offset") || "0",
+                        standard = url.searchParams.get("standard") || "openEHR";
                     if (
                         !project ||
                         !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(project) ||
-                        [...url.searchParams.keys()].some((key) => !["project", "offset"].includes(key)) ||
+                        [...url.searchParams.keys()].some((key) => !["project", "offset", "standard"].includes(key)) ||
                         url.searchParams.getAll("project").length !== 1 ||
                         url.searchParams.getAll("offset").length > 1 ||
+                        url.searchParams.getAll("standard").length > 1 ||
+                        !["openEHR", "FHIR"].includes(standard) ||
                         !/^\d{1,5}$/.test(offset) ||
                         Number(offset) > 10000
                     )
@@ -687,7 +690,7 @@ export function createApplication(
                         await reviews.request(
                             session,
                             "GET",
-                            "/api/v1/reviews?project=" + encodeURIComponent(project) + "&offset=" + Number(offset),
+                            "/api/v1/reviews?project=" + encodeURIComponent(project) + "&offset=" + Number(offset) + "&standard=" + standard,
                         ),
                     );
                 }
@@ -722,6 +725,11 @@ export function createApplication(
                 }
                 if (/^\/[a-f0-9]{64}$/.test(suffix) && req.method === "GET" && !url.search)
                     return json(res, 200, await reviews.request(session, "GET", "/api/v1/reviews" + suffix));
+                if (/^\/[a-f0-9]{64}\/validate$/.test(suffix) && req.method === "POST" && !url.search) {
+                    const input = await body(req, ["expectedSequence"], "Invalid qualification request.", 4096);
+                    if (!Number.isSafeInteger(input.expectedSequence) || input.expectedSequence < 1) throw Object.assign(new Error("Reload this exact revision before validation."), { status: 400 });
+                    return json(res, 200, await reviews.request(session, "POST", "/api/v1/reviews" + suffix, input));
+                }
                 if (/^\/[a-f0-9]{64}\/transitions$/.test(suffix) && req.method === "POST" && !url.search) {
                     const input = await body(req);
                     if (
@@ -729,7 +737,7 @@ export function createApplication(
                         typeof input !== "object" ||
                         Array.isArray(input) ||
                         Object.keys(input).some(
-                            (key) => !["state", "expectedSequence", "comment", "validationDigest"].includes(key),
+                            (key) => !["state", "expectedSequence", "comment", "validationDigest", "assessment"].includes(key),
                         ) ||
                         typeof input.state !== "string" ||
                         !Number.isSafeInteger(input.expectedSequence) ||

@@ -25,7 +25,10 @@ public sealed class ReviewGovernance
         var manifest=first["manifest"] as JsonObject;var currentBundle=false;if(manifest is not null)try{currentBundle=GovernanceQualification.Digest(GovernanceQualification.Manifest(repository,S(source,"project"),Standard(source)))==S(first,"manifest_sha256");}catch(ProcessingException){}
         var state=S(last,"new_state");var view=new JsonObject{["subject"]=subject,["sequence"]=events.Count,["state"]=state,["author"]=first["author"]!.DeepClone(),["source"]=source.DeepClone(),["validation"]=validation,["validation_digest"]=digest,["events"]=events,["current_source"]=current,["current_bundle"]=currentBundle,["manifest_sha256"]=first["manifest_sha256"]?.DeepClone(),["manifest"]=manifest?.DeepClone(),["clinical_approval"]=state is "APPROVED" or "PUBLISHED",["approval_scope"]="The exact recorded source revision, never a newer revision."};
         var available=new JsonArray();foreach(var next in Transitions.GetValueOrDefault(state,[])){try{Policy(view,next,null,false);if((current&&currentBundle)||next=="DEPRECATED")available.Add(next);}catch(ProcessingException){}}
-        view["available_transitions"]=available;if(includeContent){var old=repository.Artifact(S(source,"project"),S(source,"path"),S(source,"revision"));if(S(old,"sha256")!=S(source,"sha256")||Data.Hash(S(old,"content"))!=S(source,"sha256"))throw new ProcessingException("GOVERNANCE_SOURCE_INTEGRITY_FAILED");view["content"]=old["content"]?.DeepClone();}return view;
+        view["available_transitions"]=available;
+        try{view["qualification_requirements"]=GovernanceAssessment.Contract(repository,source)["requirements"]!.DeepClone();}catch(ProcessingException e){view["qualification_requirements_status"]=e.Code;}
+        var canValidate=false;try{Write(S(source,"project"));canValidate=current&&currentBundle&&state is not("APPROVED" or "PUBLISHED" or "DEPRECATED");}catch(ProcessingException){}
+        view["can_validate"]=canValidate;if(includeContent){var old=repository.Artifact(S(source,"project"),S(source,"path"),S(source,"revision"));if(S(old,"sha256")!=S(source,"sha256")||Data.Hash(S(old,"content"))!=S(source,"sha256"))throw new ProcessingException("GOVERNANCE_SOURCE_INTEGRITY_FAILED");view["content"]=old["content"]?.DeepClone();}return view;
     }
     public async Task<JsonObject> Execute(string name,JsonObject args,CancellationToken cancellation){
         Enabled();using var ledger=new AuditLedger();
@@ -37,12 +40,12 @@ public sealed class ReviewGovernance
         var id=Data.Required(args,"subject");var view=View(ledger,id);if(name=="governance_get")return view;var source=(JsonObject)view["source"]!;Write(S(source,"project"));var expected=args["expectedSequence"]!.GetValue<int>();if(view["sequence"]!.GetValue<int>()!=expected)throw new ProcessingException("GOVERNANCE_REVISION_CONFLICT");if(view["current_source"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_SOURCE_CHANGED");
         if(name=="governance_validate"){
             using var revisionLease=Repository(source).MutationLease(S(source,"project"));view=View(ledger,id);if(view["current_bundle"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_BUNDLE_CHANGED");
-            if(S(view,"state") is "APPROVED" or "PUBLISHED" or "DEPRECATED")throw new ProcessingException("GOVERNANCE_VALIDATION_STATE_FORBIDDEN");var report=GovernanceQualification.Retain(await GovernanceQualification.Execute(Repository(source),source,(JsonObject)view["manifest"]!,engine,actor.Tenant,cancellation));var digest=Data.Hash(HistoricJson.Encode(report,false));ledger.Append(actor.Tenant,id,expected,new JsonObject{["type"]="VALIDATION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=Qualified(report,S(source,"sha256"))?"VALIDATED":"DRAFT",["comment"]="Deterministic validation executed; previous decisions do not apply to new evidence.",["validation"]=report,["validation_digest"]=digest});return View(ledger,id);
+            if(S(view,"state") is "APPROVED" or "PUBLISHED" or "DEPRECATED")throw new ProcessingException("GOVERNANCE_VALIDATION_STATE_FORBIDDEN");var report=GovernanceQualification.Retain(await GovernanceQualification.Execute(Repository(source),source,(JsonObject)view["manifest"]!,engine,actor.Tenant,cancellation,view,actor));var digest=Data.Hash(HistoricJson.Encode(report,false));ledger.Append(actor.Tenant,id,expected,new JsonObject{["type"]="VALIDATION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=S(view,"state")=="REVIEWED"?"REVIEWED":Qualified(report,S(source,"sha256"))?"VALIDATED":"DRAFT",["comment"]="Deterministic validation executed; previous decisions do not apply to new evidence.",["validation"]=report,["validation_digest"]=digest});return View(ledger,id);
         }
         return Transition(ledger,id,expected,name=="governance_request_review"?"REVIEW_REQUESTED":name=="governance_reopen_draft"?"DRAFT":throw new ProcessingException("GOVERNANCE_OPERATION_UNSUPPORTED"),S(args,"comment"),null);
     }
-    public JsonObject HumanTransition(string subject,int expected,string state,string comment,string? digest){Enabled();using var ledger=new AuditLedger();return Transition(ledger,subject,expected,state,comment,digest);}
-    private JsonObject Transition(AuditLedger ledger,string subject,int expected,string to,string comment,string? digest){
+    public JsonObject HumanTransition(string subject,int expected,string state,string comment,string? digest,JsonObject? assessment=null){Enabled();using var ledger=new AuditLedger();return Transition(ledger,subject,expected,state,comment,digest,assessment);}
+    private JsonObject Transition(AuditLedger ledger,string subject,int expected,string to,string comment,string? digest,JsonObject? assessment=null){
         Comment(comment);
         var initial=View(ledger,subject);
         using var revisionLease=Repository((JsonObject)initial["source"]!).MutationLease(S((JsonObject)initial["source"]!,"project"));
@@ -52,8 +55,9 @@ public sealed class ReviewGovernance
             if(view["sequence"]!.GetValue<int>()!=expected)throw new ProcessingException("GOVERNANCE_REVISION_CONFLICT");
             if(to!="DEPRECATED"&&view["current_bundle"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_BUNDLE_CHANGED");
             Policy(view,to,digest,true);
+            if(assessment is not null){if(to is not("REVIEWED" or "CHANGES_REQUESTED"))throw new ProcessingException("GOVERNANCE_ASSESSMENT_STATE_INVALID");assessment=GovernanceAssessment.Confirm(assessment,view,Repository(source));}
             if(to!="DEPRECATED"&&view["current_source"]?.GetValue<bool>()!=true)throw new ProcessingException("GOVERNANCE_SOURCE_CHANGED");
-            ledger.Append(actor.Tenant,subject,expected,new JsonObject{["type"]="TRANSITION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=to,["comment"]=comment,["validation_digest"]=view["validation_digest"]?.DeepClone()});
+            ledger.Append(actor.Tenant,subject,expected,new JsonObject{["type"]="TRANSITION",["project"]=S(source,"project"),["actor"]=Imports.Actor(actor),["previous_state"]=view["state"]!.DeepClone(),["new_state"]=to,["comment"]=comment,["validation_digest"]=view["validation_digest"]?.DeepClone(),["assessment"]=assessment?.DeepClone()});
         }catch(ProcessingException error){
             // A separate immutable stream records the refusal without advancing the
             // model's decision sequence or retaining comments, credentials or payloads.
@@ -68,7 +72,19 @@ public sealed class ReviewGovernance
         }else if(!(actor.Roles??[]).Contains("modeller"))throw new ProcessingException("GOVERNANCE_MODELLER_REQUIRED");
         if(to is "APPROVED" or "PUBLISHED"){if(!Qualified(view["validation"] as JsonObject,S((JsonObject)view["source"]!,"sha256")))throw new ProcessingException("GOVERNANCE_VALIDATION_REQUIRED");if(confirm&&(digest is null||digest!=S(view,"validation_digest")))throw new ProcessingException("GOVERNANCE_VALIDATION_CONFIRMATION_REQUIRED");}
     }
-    public static bool Qualified(JsonObject? report,string hash){if(report is null||S(report,"status")!="PASS"||report["release_eligible"]?.GetValue<bool>()!=true||S(report,"content_sha256")!=hash||report["steps"] is not JsonArray{Count:>0} steps)return false;var seen=new Dictionary<string,string>(StringComparer.Ordinal);foreach(var step in steps.OfType<JsonObject>()){var name=S(step,"name");var status=S(step,"status");if(!seen.TryAdd(name,status)||status is not ("PASS" or "NOT_APPLICABLE")||status=="NOT_APPLICABLE"&&string.IsNullOrWhiteSpace(S(step,"reason")))return false;}return new[]{"parse","structure","semantics","openehr_conformance","repository_policy","requirements_traceability"}.All(n=>seen.GetValueOrDefault(n)=="PASS")&&seen.ContainsKey("dependencies")&&seen.ContainsKey("terminology");}
+    public static bool Qualified(JsonObject? report,string hash){
+        if(report?["schema"]?.GetValue<int>()==2){
+            if(S(report,"origin")!="SERVER_NATIVE_EXECUTOR"||S(report,"status")!="PASS"||report["release_eligible"]?.GetValue<bool>()!=true||S(report,"content_sha256")!=hash||report["steps"] is not JsonArray{Count:>0} checks)return false;
+            if(checks.OfType<JsonObject>().Count()!=checks.Count)return false;
+            var required=new[]{"source_integrity","native_conformance","compiled_outputs","dependencies","repository_policy","requirements_traceability","independent_semantic_review","terminology"};
+            var indexed=new Dictionary<string,string>(StringComparer.Ordinal);
+            foreach(var step in checks.OfType<JsonObject>()){
+                var name=S(step,"name");var status=S(step,"status");
+                if(!indexed.TryAdd(name,status)||status!="PASS"&&(status!="NOT_APPLICABLE"||name is not("terminology" or "compiled_outputs")||string.IsNullOrWhiteSpace(S(step,"reason"))))return false;
+            }
+            return required.All(indexed.ContainsKey)&&S(report,"review_event_hash").Length==64;
+        }
+if(report is null||S(report,"status")!="PASS"||report["release_eligible"]?.GetValue<bool>()!=true||S(report,"content_sha256")!=hash||report["steps"] is not JsonArray{Count:>0} steps)return false;var seen=new Dictionary<string,string>(StringComparer.Ordinal);foreach(var step in steps.OfType<JsonObject>()){var name=S(step,"name");var status=S(step,"status");if(!seen.TryAdd(name,status)||status is not ("PASS" or "NOT_APPLICABLE")||status=="NOT_APPLICABLE"&&string.IsNullOrWhiteSpace(S(step,"reason")))return false;}return new[]{"parse","structure","semantics","openehr_conformance","repository_policy","requirements_traceability"}.All(n=>seen.GetValueOrDefault(n)=="PASS")&&seen.ContainsKey("dependencies")&&seen.ContainsKey("terminology");}
 }
 public static class HistoricJson
 {

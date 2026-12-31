@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Bind native qualification to exact independent requirement assessments and verified terminology editions, with shared openEHR/FHIR review controls.
+
 - Retain real native qualification receipts and reject stale local source bundles without weakening clinical release gates.
 
 - Resolve FHIR review registrations against their native snapshots without a Git mirror.

@@ -15,7 +15,7 @@ export class ReviewClient {
         if (!identity || now - identity.started > maximumAge)
             throw Object.assign(new Error("Sign in again before reviewing a model."), { status: 401 });
         if (
-            !/^\/api\/v1\/reviews(?:\?|\/[a-f0-9]{64}(?:\/transitions)?$|\/confirmations\/[a-f0-9]{64}$|$)/.test(target)
+            !/^\/api\/v1\/reviews(?:\?|\/[a-f0-9]{64}(?:\/(?:transitions|validate))?$|\/confirmations\/[a-f0-9]{64}$|$)/.test(target)
         )
             throw new Error("Invalid review operation");
         const body = input === undefined ? "" : JSON.stringify(input);
@@ -49,7 +49,7 @@ export class ReviewClient {
             headers: { Authorization: `Bearer ${signing}.${signature}`, "Content-Type": "application/json" },
             body: body || undefined,
             redirect: "error",
-            signal: AbortSignal.timeout(60000),
+            signal: AbortSignal.timeout(180000),
         });
         const chunks = [];
         let length = 0;
