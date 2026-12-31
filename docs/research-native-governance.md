@@ -59,3 +59,20 @@ one CodeableConcept are alternatives for required-set membership. Preferred
 bindings are not absolute exclusions. Missing editions and unconfirmed provider
 responses remain incomplete qualification. Synthetic local catalogue checks do
 not establish that an external terminology service was contacted.
+
+### Designer event constraints and the published OET schema
+
+An actual Designer 1.25.17 browser export with “Point in time” selected and
+“Set offset” unchecked omits `eventConstraint/widthOrOffset`. The pinned upstream
+schema requires this element. The original schema remains unchanged. A separately
+bundled `DesignerCompositionTemplate.xsd` differs only by allowing that element to
+be absent. Document inspection reports this compatibility profile explicitly;
+it does not claim that the source passes the unchanged published schema.
+
+The native bounded compiler supports the observed point-event refinement:
+`EVENT` may narrow to `POINT_EVENT`, preserving occurrences and leaving an absent
+offset unset. It does not invent a zero duration or discard the constraint.
+Explicit offsets, widths, aggregations and other event refinements remain
+unsupported with an explicit error. An incompatible target also fails. This is
+engineering interoperability evidence, independent of clinical approval and of
+the original frozen evaluation's five-out-of-six result.

@@ -38,7 +38,7 @@ final class LegacyTemplateCompiler {
         Element oet = parse(content).getDocumentElement();
         closed(oet, OET, Set.of("id", "name", "description", "definition", "integrity_checks"), Set.of());
         if (!"template".equals(oet.getLocalName())) throw new EngineException("ENGINE_DOCUMENT_KIND_MISMATCH");
-        LegacyOetSchema.validate(content);
+        if (LegacyOetSchema.validate(content)) actions.add(Map.of("code", "OET_DESIGNER_OPTIONAL_EVENT_OFFSET", "location", "/", "value", "designer-1.25.17-optional-event-offset; raw source unchanged; absent offset is not zero"));
         integrity(oet);
         String uid = scalar(one(oet, "id", true));
         String name = scalar(one(oet, "name", true));
@@ -235,7 +235,7 @@ final class LegacyTemplateCompiler {
     }
 
     private void applyRule(Element root, Element rule) {
-        closed(rule, OET, Set.of("constraint", "nameConstraint"), Set.of("path", "min", "max", "name", "annotation"));
+        closed(rule, OET, Set.of("constraint", "nameConstraint", "eventConstraint"), Set.of("path", "min", "max", "name", "annotation"));
         Element target = resolve(root, rule.getAttribute("path"));
         String interval = "attributes".equals(target.getLocalName()) ? "existence" : "occurrences";
         if (rule.hasAttribute("min") || rule.hasAttribute("max")) {
@@ -249,6 +249,18 @@ final class LegacyTemplateCompiler {
         applyName(target, rule);
         Element constraint = one(rule, "constraint", false);
         if (constraint != null) LegacyOetConstraints.apply(target, constraint);
+        Element event = one(rule, "eventConstraint", false);
+        if (event != null) {
+            closed(event, OET, Set.of("allowedType", "widthOrOffset", "includedAggregations"), Set.of());
+            // Designer can leave the offset unset. Never invent zero or drop an explicit constraint.
+            if (!"PointInTime".equals(text(event, "allowedType")) || one(event, "widthOrOffset", false) != null || !children(event, "includedAggregations").isEmpty())
+                throw new EngineException("ENGINE_EVENT_CONSTRAINT_UNSUPPORTED");
+            String eventType = text(target, "rm_type_name");
+            if (!Set.of("EVENT", "POINT_EVENT").contains(eventType) || !"C_COMPLEX_OBJECT".equals(type(target)))
+                throw new EngineException("ENGINE_EVENT_CONSTRAINT_TARGET_INVALID");
+            one(target, "rm_type_name", true).setTextContent("POINT_EVENT");
+            actions.add(Map.of("code", "OET_POINT_EVENT_REFINEMENT", "location", path(target), "value", "POINT_EVENT; offset unset; source event occurrences preserved"));
+        }
         if (rule.hasAttribute("annotation")) annotations.add(Map.entry(target, rule.getAttribute("annotation")));
     }
 
