@@ -68,7 +68,7 @@ public sealed class ModellingApplication:IDisposable
             case "model_review_get":return await Operations().GetReview(args,cancellation);
         }
         if(name.StartsWith("model_traceability_",StringComparison.Ordinal))return await new Traceability(Repo(),actor,engines).Execute(name,args,cancellation);
-        if(name.StartsWith("governance_",StringComparison.Ordinal))return await new ReviewGovernance(Repo(),actor,engines).Execute(name,args,cancellation);
+        if(name.StartsWith("governance_",StringComparison.Ordinal))return await new ReviewGovernance(standard=>Repository(actor,standard=="FHIR"),actor,engines).Execute(name,args,cancellation);
         if(name.StartsWith("terminology_",StringComparison.Ordinal)||name=="model_terminology_inspect")return await new TerminologyWorkspace(Repo(),actor,remote).Execute(name,args,cancellation);
         if(name.StartsWith("cdr_",StringComparison.Ordinal)||name.StartsWith("aql_",StringComparison.Ordinal)||name=="model_generate_aql")return await new CdrWorkspace(engines,actor).Execute(name,args,cancellation);
         throw new ProcessingException("TOOL_NOT_FOUND");

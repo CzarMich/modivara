@@ -1947,6 +1947,19 @@
           },
           "comment": {
             "type": "string"
+          },
+          "standard": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "enum": [
+              null,
+              "openEHR",
+              "FHIR"
+            ],
+            "default": null,
+            "description": "Authoritative native store. FHIR paths infer FHIR during registration; otherwise defaults to openEHR. Native FHIR snapshots never require a Git mirror."
           }
         },
         "required": [
@@ -2304,6 +2317,19 @@
             "default": 0,
             "minimum": 0,
             "maximum": 10000
+          },
+          "standard": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "enum": [
+              null,
+              "openEHR",
+              "FHIR"
+            ],
+            "default": null,
+            "description": "Authoritative native store. FHIR paths infer FHIR during registration; otherwise defaults to openEHR. Native FHIR snapshots never require a Git mirror."
           }
         },
         "required": [
