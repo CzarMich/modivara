@@ -138,7 +138,18 @@ final class LegacyEngine {
         }
         result.put("findings", findings);
         result.put("design_compliance", findings.isEmpty() ? "NOT_ASSESSED" : "OPEN_FINDINGS");
-        if (template) result.put("oet_schema", Map.of("status","PASS","source","openEHR/specifications-ITS-XML","revision","2ecff13aa3b62fd9f47758d47b6293ddf45ea65a"));
+        if (template) {
+            boolean designerProfile = actions.stream().anyMatch(a -> "OET_DESIGNER_OPTIONAL_EVENT_OFFSET".equals(a.get("code")));
+            result.put("oet_schema", Map.of("status", "PASS", "profile", designerProfile ? "designer-1.25.17-optional-event-offset" : "published-oet14",
+                "source", designerProfile ? "Modivara separately bundled Designer compatibility schema" : "openEHR/specifications-ITS-XML",
+                "revision", "2ecff13aa3b62fd9f47758d47b6293ddf45ea65a", "base_revision", "2ecff13aa3b62fd9f47758d47b6293ddf45ea65a", "published_schema_status", designerProfile ? "FAIL" : "PASS", "raw_source_unchanged", true));
+            if (designerProfile) {
+                findings.add(Map.of("severity", "warning", "code", "OET_DESIGNER_OPTIONAL_EVENT_OFFSET", "location", "/",
+                    "message", "The raw OET passes the separately bundled Designer compatibility schema, but not the unchanged published schema: an unset event offset/width is absent, not zero.",
+                    "remediation", "Retain the source and declared compatibility profile; do not invent an offset or claim published-schema conformance."));
+                result.put("design_compliance", "OPEN_FINDINGS");
+            }
+        }
         result.put("terminology_dependencies", inspected.bindings());
         if (!template && request.operation().equals("inspect/opt")) {
             try {

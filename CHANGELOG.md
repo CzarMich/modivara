@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Apply exact version-bound FHIR group contracts during ordinary validation and qualification, with missing-context reasons and separate native outcomes.
+- Qualify required fixed/pattern codings against their bound ValueSet as well as their CodeSystem; reject missing editions and unconfirmed membership.
+- Resolve stored FHIR profile dependencies during ordinary validation and preserve unsaved draft identity in that context.
+- Compile Designer point-event refinements with an unset offset using an explicitly identified compatibility schema; keep the original published schema and report its distinct result.
+
 - Bind native qualification to exact independent requirement assessments and verified terminology editions, with shared openEHR/FHIR review controls.
 
 - Retain real native qualification receipts and reject stale local source bundles without weakening clinical release gates.

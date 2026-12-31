@@ -189,6 +189,12 @@ class TemplateConformanceTest {
             """;
         var built = new LegacyTemplateCompiler().compile(oet,deps);
         LegacyOptWriterTest.schema(built.content());
+        var nativeReport = new NativeEngine().execute(new Request("compile/template", oet, deps));
+        var schemaReport = (Map<?, ?>)nativeReport.get("oet_schema");
+        assertEquals("designer-1.25.17-optional-event-offset", schemaReport.get("profile"));
+        assertEquals("FAIL", schemaReport.get("published_schema_status"));
+        assertTrue(nativeReport.get("findings").toString().contains("OET_DESIGNER_OPTIONAL_EVENT_OFFSET"));
+
         assertTrue(built.actions().stream().anyMatch(a->"OET_DESIGNER_OPTIONAL_EVENT_OFFSET".equals(a.get("code"))));
         assertTrue(built.actions().stream().anyMatch(a->"OET_POINT_EVENT_REFINEMENT".equals(a.get("code"))));
         var root = one(parse(built.content()).getDocumentElement(),"definition",true);
