@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Retain real native qualification receipts and reject stale local source bundles without weakening clinical release gates.
+
 - Resolve FHIR review registrations against their native snapshots without a Git mirror.
 
 - Recognise model revision requests, including “update”, “modify” and “improve”, while retaining artifact identity and destination.

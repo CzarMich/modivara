@@ -80,7 +80,9 @@ public partial class SnapshotRepository
         if(Encoding.UTF8.GetByteCount(metadata.ToJsonString())>65536)throw new ProcessingException("INVALID_ARTIFACT_METADATA");
         if(metadata.Any(p=>new[]{"status","validation","approved_by","released_by","revision","created_by"}.Contains(p.Key)))throw new ProcessingException("RESERVED_METADATA_FIELD");
     }
+    public IDisposable MutationLease()=>new FileGate(Path.Combine(root,"governance-revision.lock"));
     protected virtual JsonObject Transaction(string id,Func<JsonObject,JsonObject> operation,bool create=false) {
+        using var revisionLease=MutationLease();
         var file=FilePath(id);Safe(file+".lock");
         using var handle=LockHandle(file+".lock");
         if(OperatingSystem.IsLinux()&&Flock(handle.SafeFileHandle.DangerousGetHandle().ToInt32(),2)!=0)throw new ProcessingException("REPOSITORY_LOCK_FAILED");
