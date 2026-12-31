@@ -11,6 +11,11 @@ static class GovernanceAssessmentTests
         check(bindings.Count==1&&((JsonArray)bindings[0]!["codings"]!).Count==2,"required CodeableConcept membership preserves alternative supplied codings");
         required!["binding"]!["strength"]="preferred";
         check(GovernanceTerminology.RequiredBindings(required).Count==0,"preferred binding is not treated as an absolute exclusion");
+        var separateChecks=new JsonArray(new JsonObject{["name"]="native_validation:fixture",["status"]="PASS"},new JsonObject{["name"]="group_instance_inventory",["status"]="INCOMPLETE"});
+        check(GovernanceQualification.NativeChecksPassed(separateChecks),"missing group design evidence does not falsify actual native success");
+        separateChecks[0]!["status"]="FAIL";separateChecks[1]!["status"]="PASS";
+        check(!GovernanceQualification.NativeChecksPassed(separateChecks),"passing group design checks cannot hide a native validation failure");
+        check(!GovernanceQualification.NativeChecksPassed(new JsonArray(new JsonObject{["name"]="group_instance_inventory",["status"]="PASS"})),"group evidence alone does not establish native execution");
         var repo=new SnapshotRepository(Path.Combine(root,"assessment"));repo.Create("study","Synthetic requirement evidence","");
         var artifact=repo.Save("study","templates/test.json","{\"element\":{\"min\":1}}",new JsonObject(),null);
         var source=new JsonObject{["project"]="study",["path"]=artifact["path"]!.DeepClone(),["revision"]=artifact["revision"]!.DeepClone(),["sha256"]=artifact["sha256"]!.DeepClone()};

@@ -79,7 +79,7 @@ public static class GovernanceQualification
             }else if(path.EndsWith(".adl",StringComparison.Ordinal)){terminologyModels.Add(artifact);await Native("validate/archetype",S(artifact,"content"),deps);checks.Add(new JsonObject{["name"]="compiled_outputs",["status"]="NOT_APPLICABLE",["reason"]="A standalone archetype has native parse/model validation; it does not claim template compilation."});}
             else Check("source_format",false,"Qualification supports OET/ADL source, not a standalone unbound OPT.");
         }
-        var nativePassed=checks.Count>0&&checks.OfType<JsonObject>().All(c=>S(c,"status") is "PASS" or "NOT_APPLICABLE");
+        var nativePassed=NativeChecksPassed(checks);
         Check("source_integrity",Data.Hash(S(artifact,"content"))==S(source,"sha256"),"Server reads the exact recorded source revision and raw hash.",true);
         Check("native_conformance",nativePassed,"Actual native pipeline in the declared bounded standards profile, not full AOM or clinical equivalence.",true);
         Check("dependencies",nativePassed,"Native compilation/validation resolved the stored complete project dependency context; raw native receipts retained.",true);
@@ -98,4 +98,11 @@ public static class GovernanceQualification
         var valid=checks.OfType<JsonObject>().All(c=>S(c,"status") is "PASS" or "NOT_APPLICABLE");
         return new JsonObject{["schema"]=2,["origin"]="SERVER_NATIVE_EXECUTOR",["receipt_id"]=Guid.NewGuid().ToString(),["completed_at"]=DateTimeOffset.UtcNow.ToString("O"),["policy"]=Policy,["standard"]=standard,["status"]=valid?"PASS":checks.OfType<JsonObject>().Any(c=>S(c,"status")=="FAIL")?"INVALID":"INCOMPLETE",["release_eligible"]=valid,["qualification_reason"]=valid?"EXACT_NATIVE_AND_INDEPENDENT_REVIEW_EVIDENCE":"QUALIFICATION_PREREQUISITES_INCOMPLETE",["clinical_approval"]=false,["clinical_semantic_assessment"]=requirements["semantic_assessment"]!.DeepClone(),["review_event_hash"]=requirements["review_event_hash"]?.DeepClone(),["content_sha256"]=S(source,"sha256"),["manifest"]=manifest.DeepClone(),["manifest_sha256"]=Digest(manifest),["steps"]=checks,["native_receipts"]=receipts};
     }
+    public static bool NativeChecksPassed(JsonArray checks)
+    {
+        if(checks.OfType<JsonObject>().Count()!=checks.Count)return false;
+        var native=checks.OfType<JsonObject>().Where(c=>!S(c,"name").StartsWith("group_",StringComparison.Ordinal)).ToArray();
+        return native.Length>0&&native.All(c=>S(c,"status") is "PASS" or "NOT_APPLICABLE");
+    }
+
 }

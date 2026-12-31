@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Keep native conformance outcomes distinct from missing or failed group-design evidence; overall release eligibility still requires both.
+
 - Apply exact version-bound FHIR group contracts during ordinary validation and qualification, with missing-context reasons and separate native outcomes.
 - Qualify required fixed/pattern codings against their bound ValueSet as well as their CodeSystem; reject missing editions and unconfirmed membership.
 - Resolve stored FHIR profile dependencies during ordinary validation and preserve unsaved draft identity in that context.

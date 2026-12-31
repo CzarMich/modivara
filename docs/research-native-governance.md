@@ -84,3 +84,5 @@ stored cross-profile references to appear unresolved. An unsaved SD draft
 replaces only its own canonical/version in the validation context; its dependent
 profiles remain included. Explicit caller-supplied contexts remain visible native
 validation inputs and do not assert governed eligibility.
+
+Application-level group failures and absent group examples remain blocking qualification findings, but do not change a successful native-conformance result into a native failure. The overall qualification still requires every mandatory check to pass; a native pass alone cannot grant release eligibility.
