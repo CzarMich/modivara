@@ -76,3 +76,11 @@ Explicit offsets, widths, aggregations and other event refinements remain
 unsupported with an explicit error. An incompatible target also fails. This is
 engineering interoperability evidence, independent of clinical approval and of
 the original frozen evaluation's five-out-of-six result.
+
+Ordinary native FHIR artifact/profile validation now defaults to the current
+project's stored StructureDefinitions as dependency context. Previously this
+context was supplied by qualification but omitted by ordinary validation, causing
+stored cross-profile references to appear unresolved. An unsaved SD draft
+replaces only its own canonical/version in the validation context; its dependent
+profiles remain included. Explicit caller-supplied contexts remain visible native
+validation inputs and do not assert governed eligibility.

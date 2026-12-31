@@ -108,6 +108,13 @@ public sealed class FhirWorkspace(SnapshotRepository repository,StandardsGateway
         if(category=="ig")return await Ig(action,id,project,args,cancellation);
         if(category=="artifact"&&action=="validate"&&args["path"] is not null)args["content"]=repository.Artifact(id,ArtifactPath(Data.Required(args,"path")),args["revision"]?.GetValue<string>())["content"]!.DeepClone();
         if(category=="profile"&&action=="validate")category="artifact";
+        if(category=="artifact"&&action=="validate"&&args["profiles"] is null){
+            // Ordinary validation uses the stored project dependency context, like qualification.
+            // An unsaved SD draft replaces only its own canonical+version in that context.
+            JsonObject? selected=args["content"] as JsonObject;
+            if(selected is null&&args["content"] is JsonValue content&&content.TryGetValue<string>(out var text)&&text.TrimStart().StartsWith('{'))selected=Parse(text);
+            args["profiles"]=new JsonArray(Resources(id).OfType<JsonObject>().Where(p=>S(p,"resourceType")=="StructureDefinition"&&!(selected is not null&&S(selected,"resourceType")=="StructureDefinition"&&S(p,"url")==S(selected,"url")&&S(p,"version")==S(selected,"version"))).Select(p=>(JsonNode)p.DeepClone()).ToArray());
+        }
         if(category is "profile" or "mapping")args["projectArtifacts"]=new JsonArray(repository.Artifacts(id).OfType<JsonObject>().Where(a=>S(a,"path").EndsWith(".json",StringComparison.Ordinal)).Select(a=>{try{return JsonNode.Parse(S(a,"content"));}catch(System.Text.Json.JsonException){return null;}}).Where(n=>n is JsonObject && n["resourceType"]?.GetValue<string>()=="StructureDefinition").ToArray());
         args["project"]=project.DeepClone();var result=await gateway.Fhir(category+"."+action,args,tenant,cancellation);if(category!="dataset")Record(id,category+"."+action,new JsonObject{["inputHash"]=Data.Hash(Data.Canonical(args)),["resultHash"]=Data.Hash(Data.Canonical(result)),["clinicalApproval"]=false});return result;
     }
