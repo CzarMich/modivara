@@ -15,9 +15,49 @@ import org.openehr.schemas.v1.TemplateDocument;
 
 /** Private runtime validation of canonical RM compositions against a hash-pinned OPT 1.4. */
 final class CompositionValidation {
+    private static boolean allowed(com.nedap.archie.rm.datatypes.CodePhrase phrase,Map<?,?> constraint) {
+        if(phrase==null)return false;
+        var codes=constraint.get("code_list") instanceof List<?> list?list:List.of();
+        String system="";
+        if(constraint.get("terminology_id") instanceof List<?> systems&&!systems.isEmpty()&&systems.getFirst() instanceof Map<?,?> identifier
+            &&identifier.get("value") instanceof List<?> values&&!values.isEmpty())system=values.getFirst().toString();
+        String actual=phrase.getTerminologyId()==null?"":phrase.getTerminologyId().getValue();
+        return (system.isEmpty()||system.equals(actual))&&(codes.isEmpty()||codes.contains(phrase.getCodeString()));
+    }
+    static Set<String> transitionCodes(Composition composition,List<Map<String,Object>> paths,List<Map<String,String>> findings) {
+        var groups=new LinkedHashMap<String,List<Map<String,Object>>>();
+        for(var node:paths)if("ISM_TRANSITION".equals(node.get("rm_type"))){
+            String path=(String)node.get("path");String group=path.replaceFirst("\\[[^/\\]]+\\]$", "");
+            groups.computeIfAbsent(group,k->new ArrayList<>()).add(node);
+        }
+        var handled=new HashSet<String>();
+        for(var group:groups.entrySet()){
+            var alternatives=new ArrayList<List<Map<String,Object>>>();
+            for(var branch:group.getValue()){
+                String prefix=branch.get("path")+"/";
+                var constraints=paths.stream().filter(p->"C_CODE_PHRASE".equals(p.get("constraint_kind"))&&p.get("path").toString().startsWith(prefix)).toList();
+                // Only standard ISM code attributes are handled here; unknown nested
+                // constraints stay on the ordinary strict validation path.
+                if(constraints.stream().anyMatch(p->!Set.of("current_state/defining_code","careflow_step/defining_code","transition/defining_code").contains(p.get("path").toString().substring(prefix.length()))))continue;
+                for(var constraint:constraints)handled.add(constraint.get("path").toString());
+                if(!"0..0".equals(branch.get("occurrences"))&&!"[0..0]".equals(branch.get("occurrences")))alternatives.add(constraints);
+            }
+            for(var actual:composition.itemsAtPath(group.getKey()))if(actual instanceof com.nedap.archie.rm.composition.IsmTransition transition){
+                boolean matched=false;
+                for(var alternative:alternatives){boolean compatible=true;
+                    for(var constraint:alternative){String path=constraint.get("path").toString();com.nedap.archie.rm.datavalues.DvCodedText value=path.endsWith("/current_state/defining_code")?transition.getCurrentState():path.endsWith("/careflow_step/defining_code")?transition.getCareflowStep():transition.getTransition();
+                        if(!(constraint.get("value_constraints") instanceof Map<?,?> codes)||!allowed(value==null?null:value.getDefiningCode(),codes)){compatible=false;break;}}
+                    if(compatible){matched=true;break;}
+                }
+                if(!matched&&findings.size()<100)findings.add(Map.of("code","COMPOSITION_CODE_NOT_ALLOWED","path",group.getKey(),"message","No complete allowed ISM_TRANSITION alternative matches the recorded state, transition and careflow codes.","remediation","Select a consistent code combination from one allowed template transition."));
+            }
+        }
+        return handled;
+    }
     private static void closedCodes(Composition composition,LegacyOptProfile.Result inspected,List<Map<String,String>> findings) {
+        var handled=transitionCodes(composition,inspected.paths(),findings);
         var groups=new LinkedHashMap<String,List<Map<?,?>>>();
-        for(var node:inspected.paths()) if("C_CODE_PHRASE".equals(node.get("constraint_kind"))&&node.get("value_constraints") instanceof Map<?,?> constraint)
+        for(var node:inspected.paths()) if(!handled.contains(node.get("path"))&&"C_CODE_PHRASE".equals(node.get("constraint_kind"))&&node.get("value_constraints") instanceof Map<?,?> constraint)
             groups.computeIfAbsent((String)node.get("path"),key->new ArrayList<>()).add(constraint);
         for(var group:groups.entrySet()) for(var object:composition.itemsAtPath(group.getKey())) {
             if(!(object instanceof com.nedap.archie.rm.datatypes.CodePhrase phrase))continue;

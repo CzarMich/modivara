@@ -653,3 +653,5 @@ Initial public release.
 - Documentation and contribution guidelines.
 
 - Audit denied governance decisions separately and distinguish invalid native evidence from incomplete release prerequisites.
+
+- Validate ACTION transition alternatives as complete code combinations instead of requiring all alternatives simultaneously.
