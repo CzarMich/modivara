@@ -131,7 +131,7 @@ final class SafeXml {
             Node attr = attrs.item(i);
             if (XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(attr.getNamespaceURI())) continue;
             if (XSI.equals(attr.getNamespaceURI()) && "type".equals(attr.getLocalName())
-                    && Set.of("definition", "Content", "Item", "Items", "constraint").contains(element.getLocalName())) continue;
+                    && Set.of("definition", "Content", "Item", "Items", "constraint", "integrity_checks").contains(element.getLocalName())) continue;
             if (attr.getNamespaceURI() != null || !attributes.contains(attr.getNodeName())) throw new EngineException("ENGINE_OET_CONSTRUCT_UNSUPPORTED");
         }
     }

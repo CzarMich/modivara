@@ -735,6 +735,14 @@ $("fhir-validate").onclick = () =>
                 result.validation?.status ||
                 (result.valid === true ? "passed" : result.valid === false ? "failed" : "inspect recorded evidence")) +
             ". Review the executed validator, diagnostics and limitations in the evidence. Clinical approval remains separate.";
+        const requirementFindings = result.requirementFindings || [];
+        if (requirementFindings.length)
+            $("fhir-validation-state").textContent +=
+                " " +
+                requirementFindings
+                    .slice(0, 3)
+                    .map((finding) => finding.message || finding.expected || finding.code)
+                    .join(" ");
     });
 $("fhir-example-generate").onclick = () =>
     run(async () => {

@@ -21,6 +21,13 @@ void Reject(Action action,string code){try{action();throw new Exception("REJECTI
 async Task RejectAsync(Func<Task> action,string code){try{await action();throw new Exception("REJECTION_MISSING: "+code);}catch(ProcessingException e){Check(e.Code==code,"expected "+code+" got "+e.Code);}}
 string S(JsonObject o,string key)=>KnowledgeCorpus.Text(o,key);
 try{
+    var resourceRoot=Environment.GetEnvironmentVariable("MODELLER_RESOURCE_ROOT");
+    if(string.IsNullOrEmpty(resourceRoot)){
+        var directory=new DirectoryInfo(Directory.GetCurrentDirectory());
+        while(directory is not null&&!File.Exists(Path.Combine(directory.FullName,"resources","terminology","openehr_terminology.json")))directory=directory.Parent;
+        if(directory is null)throw new DirectoryNotFoundException("Application tests require the checked-out resources directory.");
+        Environment.SetEnvironmentVariable("MODELLER_RESOURCE_ROOT",Path.Combine(directory.FullName,"resources"));
+    }
     Environment.SetEnvironmentVariable("MODELLER_DRAFT_UID_PATH",Path.Combine(root,"draft-uids"));
     Environment.SetEnvironmentVariable("GOVERNANCE_DATABASE_DRIVER","sqlite");Environment.SetEnvironmentVariable("GOVERNANCE_DATABASE_PATH",Path.Combine(root,"audit.sqlite"));Environment.SetEnvironmentVariable("GOVERNANCE_ENABLED","true");Environment.SetEnvironmentVariable("MODEL_REPOSITORY_PROVIDER","filesystem");Environment.SetEnvironmentVariable("MODEL_REPOSITORY_WRITE_ENABLED","true");Environment.SetEnvironmentVariable("OPENEHR_ENGINE_URL",null);
     var agent=new ModellingIdentity("agent-fixture","shared",true,[],false,["modeller"]);var human=new ModellingIdentity("human-fixture","shared",true,[],false,["modeller","reviewer","approver"],true,"interactive_local");
@@ -61,6 +68,11 @@ try{
     Environment.SetEnvironmentVariable("CDR_ENABLED","true");Environment.SetEnvironmentVariable("CDR_DATA_DIR",Path.Combine(root,"cdr"));var keyFile=Path.Combine(root,"cdr-key");File.WriteAllText(keyFile,new string('a',64));Environment.SetEnvironmentVariable("CDR_ENCRYPTION_KEY_FILE",keyFile);var cdrStore=new EncryptedCdrStore(human);cdrStore.Update(state=>{state["connections"]!["synthetic"]=new JsonObject{["secret"]="synthetic-private-token"};return state;});Check(cdrStore.Read()["connections"]?["synthetic"]?["secret"]?.GetValue<string>()=="synthetic-private-token","encrypted CDR metadata round trip");Check(!File.ReadAllText(Directory.GetFiles(Path.Combine(root,"cdr"),"*.json").Single()).Contains("synthetic-private-token",StringComparison.Ordinal),"CDR credentials absent from plaintext storage");Check(((JsonObject)new EncryptedCdrStore(agent).Read()["connections"]!).Count==0,"CDR owners isolated");
     foreach(var address in new[]{"127.0.0.1","10.1.2.3","169.254.1.2","::1","::ffff:192.168.1.2","2001:db8::1"})Check(CdrHttp.Private(IPAddress.Parse(address)),"private address classified");Check(!CdrHttp.Private(IPAddress.Parse("1.1.1.1")),"public address classified");Environment.SetEnvironmentVariable("CDR_ALLOWED_HOSTS",null);Reject(()=>CdrHttp.Validate("https://127.0.0.1/"),"CDR_URL_DENIED");Reject(()=>CdrHttp.Validate("http://example.org/"),"CDR_URL_DENIED");
     Environment.SetEnvironmentVariable("MODEL_REPOSITORY_PROVIDER","git");Environment.SetEnvironmentVariable("MODEL_GIT_REMOTE_URL",null);Environment.SetEnvironmentVariable("MODEL_GIT_LAYOUT","categories");var git=new GitRepository(Path.Combine(root,"git-models"));git.Create("synthetic","Git fixture","");var gitA=git.Save("synthetic","requirements/rules.md","Synthetic git revision one",new JsonObject(),null);var gitB=git.Save("synthetic","requirements/rules.md","Synthetic git revision two",new JsonObject(),S(gitA,"revision"));Check(S(git.Artifact("synthetic","requirements/rules.md",S(gitA,"revision")),"content")=="Synthetic git revision one","Git immutable history");Check(git.History("synthetic","requirements/rules.md").Count==2,"Git native revision history");Check(S(git.Diff(S(gitA,"revision"),S(gitB,"revision")),"patch").Contains("Synthetic git revision two",StringComparison.Ordinal),"Git diff without external drivers");Reject(()=>git.Branch("--unsafe",S(gitB,"revision")),"INVALID_GIT_BRANCH");Check(git.Branch("synthetic-review",S(gitB,"revision"))["switched"]?.GetValue<bool>()==false,"creating review branch does not switch active branch");
+    await NativeGovernanceTests.Run(root,Check);
+FhirGroupValidationTests.Run(Check);
+    await GovernanceManifestTests.Run(root,Check);
+    await GovernanceAssessmentTests.Run(root,Check);
+    await GovernanceTerminologyTests.Run(root,Check);
     await ProjectQualityTests.Run(root,Check);
     FhirTerminologyTests.Run(Check);
     FhirRevisionIdentityTests.Run(Check,root);

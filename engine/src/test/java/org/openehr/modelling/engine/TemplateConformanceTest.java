@@ -168,4 +168,44 @@ class TemplateConformanceTest {
         assertTrue(report.get("findings").toString().contains("language=en"));
     }
 
+    @Test void refinesDesignerPointEventsWithoutInventingAnOffset() throws Exception {
+        String observation = NativeEngineTest.fixture("legacy/cluster.adl")
+            .replace("openEHR-EHR-CLUSTER.engine_fixture.v1", "openEHR-EHR-OBSERVATION.engine_fixture.v1");
+        int start = observation.indexOf("    CLUSTER[at0000]");
+        int end = observation.indexOf("\nontology", start);
+        observation = observation.substring(0,start) + "OBSERVATION[at0000] matches { data matches { HISTORY[at0001] matches { events cardinality matches {0..*; unordered} matches { EVENT[at0001] occurrences matches {0..*} matches { data matches { ITEM_TREE[at0001] matches {*} } } } } } }" + observation.substring(end);
+        String composition = NativeEngineTest.fixture("legacy/composition.adl");
+        var deps = List.of(new Request.Dependency(LegacyArchetype.parse(composition).identifier(), composition, NativeEngine.sha256(composition)),
+            new Request.Dependency(LegacyArchetype.parse(observation).identifier(), observation, NativeEngine.sha256(observation)));
+        String oet = """
+            <template xmlns="openEHR/v1/Template" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+              <id>9f154140-83a3-4f4f-b1e7-d45e63799cb4</id><name>Synthetic point event</name>
+              <definition xsi:type="COMPOSITION" archetype_id="openEHR-EHR-COMPOSITION.engine_fixture.v1">
+                <Content xsi:type="OBSERVATION" archetype_id="openEHR-EHR-OBSERVATION.engine_fixture.v1" path="/content[at0001]">
+                  <Rule path="/data[at0001]/events[at0001]"><eventConstraint><allowedType>PointInTime</allowedType></eventConstraint></Rule>
+                </Content>
+              </definition>
+            </template>
+            """;
+        var built = new LegacyTemplateCompiler().compile(oet,deps);
+        LegacyOptWriterTest.schema(built.content());
+        var nativeReport = new NativeEngine().execute(new Request("compile/template", oet, deps));
+        var schemaReport = (Map<?, ?>)nativeReport.get("oet_schema");
+        assertEquals("designer-1.25.17-optional-event-offset", schemaReport.get("profile"));
+        assertEquals("FAIL", schemaReport.get("published_schema_status"));
+        assertTrue(nativeReport.get("findings").toString().contains("OET_DESIGNER_OPTIONAL_EVENT_OFFSET"));
+
+        assertTrue(built.actions().stream().anyMatch(a->"OET_DESIGNER_OPTIONAL_EVENT_OFFSET".equals(a.get("code"))));
+        assertTrue(built.actions().stream().anyMatch(a->"OET_POINT_EVENT_REFINEMENT".equals(a.get("code"))));
+        var root = one(parse(built.content()).getDocumentElement(),"definition",true);
+        var event = LegacyTemplateCompiler.resolve(root,"/content[openEHR-EHR-OBSERVATION.engine_fixture.v1]/data[at0001]/events[at0001]");
+        assertEquals("POINT_EVENT",text(event,"rm_type_name"));
+        assertEquals(0,LegacyTemplateCompiler.lower(one(event,"occurrences",true)));
+        assertEquals(Integer.MAX_VALUE,LegacyTemplateCompiler.upper(one(event,"occurrences",true)));
+        assertNull(LegacyTemplateCompiler.attribute(event,"offset"));
+        rejected("ENGINE_EVENT_CONSTRAINT_UNSUPPORTED",oet.replace("</allowedType>","</allowedType><widthOrOffset>PT1H</widthOrOffset>"),deps);
+        rejected("ENGINE_EVENT_CONSTRAINT_UNSUPPORTED",oet.replace("PointInTime","UnknownEvent"),deps);
+        rejected("ENGINE_EVENT_CONSTRAINT_TARGET_INVALID",oet.replace("/data[at0001]/events[at0001]","/data[at0001]"),deps);
+    }
+
 }

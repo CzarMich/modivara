@@ -58,7 +58,10 @@ class GitOpsTest(unittest.TestCase):
             self.assertEqual(primary,before)
 
     def test_workflow_preserves_dev_gate_and_targets_gitops_cluster(self):
-        workflow=(ROOT/'.github/workflows/promote-production.yml').read_text()
+        workflow_path=ROOT/'.github/workflows/promote-production.yml'
+        # Public source packages retain guarded delivery examples in disabled form.
+        if not workflow_path.is_file():workflow_path=workflow_path.with_suffix('.yml.disabled')
+        workflow=workflow_path.read_text()
         self.assertIn("run.conclusion !== 'success'",workflow)
         self.assertIn('promote-fhir-gitops.sh',workflow)
         self.assertIn('hyq@192.168.178.30',workflow)

@@ -51,7 +51,12 @@ async function run(action) {
 }
 async function load() {
     const result = await api(
-        "/chat/api/reviews?project=" + encodeURIComponent($("project").value.trim()) + "&offset=" + offset,
+        "/chat/api/reviews?project=" +
+            encodeURIComponent($("project").value.trim()) +
+            "&offset=" +
+            offset +
+            "&standard=" +
+            encodeURIComponent($("standard").value),
     );
     hasMore = result.has_more_possible;
     $("reviews").replaceChildren();
@@ -92,6 +97,47 @@ async function open(subject) {
         ? "The installed pipeline reports release eligibility. Clinical approval still requires an independent human decision."
         : "Validation is incomplete or unavailable. Clinical approval and publication are blocked.";
     $("validation").textContent = JSON.stringify(selected.validation, null, 2);
+    $("refresh-validation").hidden = !selected.can_validate;
+    $("assessment").hidden = !selected.qualification_requirements?.length;
+    $("include-assessment").checked = false;
+    $("terminology-rationale").value = "";
+    $("requirement-rows").replaceChildren();
+    for (const requirement of selected.qualification_requirements || []) {
+        const row = document.createElement("div");
+        const title = document.createElement("p");
+        title.textContent = requirement.id + " — " + requirement.text;
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Exact model references";
+        const references = document.createElement("pre");
+        references.textContent = JSON.stringify(requirement.anchors, null, 2);
+        details.append(summary, references);
+        const label = document.createElement("label");
+        label.textContent = "Assessment for " + requirement.id;
+        const choice = document.createElement("select");
+        choice.dataset.requirementId = requirement.id;
+        for (const [value, text] of [
+            ["", "Choose an outcome"],
+            ["satisfied", "Satisfied"],
+            ["not_satisfied", "Not satisfied"],
+        ]) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            choice.append(option);
+        }
+        label.append(choice);
+        const reasonLabel = document.createElement("label");
+        reasonLabel.textContent = "Reason for " + requirement.id;
+        const reason = document.createElement("textarea");
+        reason.maxLength = 4000;
+        reason.rows = 2;
+        reason.dataset.requirementReason = requirement.id;
+        reasonLabel.append(reason);
+        row.append(title, details, label, reasonLabel);
+        $("requirement-rows").append(row);
+    }
+
     $("audit").replaceChildren();
     for (const event of selected.events) {
         const li = document.createElement("li");
@@ -143,6 +189,30 @@ $("decision-form").onsubmit = (event) => {
             validationDigest: selected.validation_digest,
         },
     };
+    if ($("include-assessment").checked && ["REVIEWED", "CHANGES_REQUESTED"].includes(pending.input.state)) {
+        const requirements = [...$("requirement-rows").querySelectorAll("select")].map((choice) => ({
+            id: choice.dataset.requirementId,
+            decision: choice.value,
+            rationale:
+                [...$("requirement-rows").querySelectorAll("textarea")]
+                    .find((text) => text.dataset.requirementReason === choice.dataset.requirementId)
+                    ?.value.trim() || "",
+        }));
+        if (
+            !requirements.length ||
+            requirements.some((row) => !row.decision || !row.rationale) ||
+            !$("terminology-rationale").value.trim()
+        ) {
+            pending = null;
+            notice("Choose an outcome and give a reason for every requirement, including terminology review.");
+            return;
+        }
+        pending.input.assessment = {
+            manifestHash: selected.manifest_sha256,
+            requirements,
+            terminologyRationale: $("terminology-rationale").value.trim(),
+        };
+    }
     $("confirmation-details").textContent = JSON.stringify(
         {
             project: selected.source.project,
@@ -158,6 +228,18 @@ $("decision-form").onsubmit = (event) => {
     $("confirm-decision").disabled = false;
     $("confirmation").scrollIntoView({ behavior: "smooth", block: "nearest" });
 };
+$("refresh-validation").onclick = () =>
+    run(async () => {
+        if (!selected?.can_validate) return;
+        notice("Running actual native qualification for this exact manifest…");
+        await api("/chat/api/reviews/" + selected.subject + "/validate", { expectedSequence: selected.sequence });
+        await open(selected.subject);
+        notice(
+            selected.validation?.release_eligible
+                ? "Qualification passed for this exact revision. An independent approval is still required."
+                : "Qualification remains incomplete. Review the exact findings above.",
+        );
+    });
 $("cancel-decision").onclick = () => {
     pending = null;
     $("confirmation").hidden = true;

@@ -5,6 +5,22 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CompositionValidationTest {
+    @Test void matchesTransitionAlternativesAsCorrelatedChoicesRatherThanConjunction() throws Exception {
+        var composition=new com.nedap.archie.rm.composition.Composition();var action=new com.nedap.archie.rm.composition.Action();
+        action.setArchetypeNodeId("openEHR-EHR-ACTION.synthetic.v1");composition.setContent(List.of(action));
+        var transition=new com.nedap.archie.rm.composition.IsmTransition();action.setIsmTransition(transition);
+        transition.setCurrentState(new com.nedap.archie.rm.datavalues.DvCodedText("Synthetic state",new com.nedap.archie.rm.datatypes.CodePhrase(new com.nedap.archie.rm.support.identification.TerminologyId("openehr"),"528")));
+        transition.setCareflowStep(new com.nedap.archie.rm.datavalues.DvCodedText("Synthetic step",new com.nedap.archie.rm.datatypes.CodePhrase(new com.nedap.archie.rm.support.identification.TerminologyId("local"),"at0002")));
+        List<Map<String,Object>> paths=new ArrayList<>();
+        for(int i=1;i<=2;i++){
+            String prefix="/content[openEHR-EHR-ACTION.synthetic.v1]/ism_transition[at000"+i+"]";
+            paths.add(Map.of("path",prefix,"rm_type","ISM_TRANSITION","occurrences","0..1"));
+            for(String field:List.of("current_state","careflow_step"))paths.add(Map.of("path",prefix+"/"+field+"/defining_code","constraint_kind","C_CODE_PHRASE","value_constraints",Map.of("code_list",List.of(field.equals("current_state")?(i==1?"526":"528"):"at000"+i),"terminology_id",List.of(Map.of("value",List.of(field.equals("current_state")?"openehr":"local"))))));
+        }
+        var findings=new ArrayList<Map<String,String>>();CompositionValidation.transitionCodes(composition,paths,findings);assertTrue(findings.isEmpty());
+        transition.getCareflowStep().getDefiningCode().setCodeString("at0001");CompositionValidation.transitionCodes(composition,paths,findings);assertFalse(findings.isEmpty(),"Cross-alternative combinations remain invalid");
+        findings.clear();transition.getCareflowStep().getDefiningCode().setCodeString("unknown");CompositionValidation.transitionCodes(composition,paths,findings);assertFalse(findings.isEmpty());
+    }
     static final String COMPOSITION = """
         {"_type":"COMPOSITION","name":{"_type":"DV_TEXT","value":"Synthetic fixture"},
          "archetype_node_id":"openEHR-EHR-COMPOSITION.engine_fixture.v1",

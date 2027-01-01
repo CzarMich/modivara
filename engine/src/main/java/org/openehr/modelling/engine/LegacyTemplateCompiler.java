@@ -36,9 +36,10 @@ final class LegacyTemplateCompiler {
         }
         inheritance = new LegacyInheritance(sources, used, actions);
         Element oet = parse(content).getDocumentElement();
-        closed(oet, OET, Set.of("id", "name", "description", "definition"), Set.of());
+        closed(oet, OET, Set.of("id", "name", "description", "definition", "integrity_checks"), Set.of());
         if (!"template".equals(oet.getLocalName())) throw new EngineException("ENGINE_DOCUMENT_KIND_MISMATCH");
-        LegacyOetSchema.validate(content);
+        if (LegacyOetSchema.validate(content)) actions.add(Map.of("code", "OET_DESIGNER_OPTIONAL_EVENT_OFFSET", "location", "/", "value", "designer-1.25.17-optional-event-offset; raw source unchanged; absent offset is not zero"));
+        integrity(oet);
         String uid = scalar(one(oet, "id", true));
         String name = scalar(one(oet, "name", true));
         if (uid.isBlank() || name.isBlank() || uid.length() > 200 || name.length() > 200) throw new EngineException("ENGINE_TEMPLATE_ID_INVALID");
@@ -234,7 +235,7 @@ final class LegacyTemplateCompiler {
     }
 
     private void applyRule(Element root, Element rule) {
-        closed(rule, OET, Set.of("constraint", "nameConstraint"), Set.of("path", "min", "max", "name", "annotation"));
+        closed(rule, OET, Set.of("constraint", "nameConstraint", "eventConstraint"), Set.of("path", "min", "max", "name", "annotation"));
         Element target = resolve(root, rule.getAttribute("path"));
         String interval = "attributes".equals(target.getLocalName()) ? "existence" : "occurrences";
         if (rule.hasAttribute("min") || rule.hasAttribute("max")) {
@@ -248,6 +249,18 @@ final class LegacyTemplateCompiler {
         applyName(target, rule);
         Element constraint = one(rule, "constraint", false);
         if (constraint != null) LegacyOetConstraints.apply(target, constraint);
+        Element event = one(rule, "eventConstraint", false);
+        if (event != null) {
+            closed(event, OET, Set.of("allowedType", "widthOrOffset", "includedAggregations"), Set.of());
+            // Designer can leave the offset unset. Never invent zero or drop an explicit constraint.
+            if (!"PointInTime".equals(text(event, "allowedType")) || one(event, "widthOrOffset", false) != null || !children(event, "includedAggregations").isEmpty())
+                throw new EngineException("ENGINE_EVENT_CONSTRAINT_UNSUPPORTED");
+            String eventType = text(target, "rm_type_name");
+            if (!Set.of("EVENT", "POINT_EVENT").contains(eventType) || !"C_COMPLEX_OBJECT".equals(type(target)))
+                throw new EngineException("ENGINE_EVENT_CONSTRAINT_TARGET_INVALID");
+            one(target, "rm_type_name", true).setTextContent("POINT_EVENT");
+            actions.add(Map.of("code", "OET_POINT_EVENT_REFINEMENT", "location", path(target), "value", "POINT_EVENT; offset unset; source event occurrences preserved"));
+        }
         if (rule.hasAttribute("annotation")) annotations.add(Map.entry(target, rule.getAttribute("annotation")));
     }
 
@@ -413,7 +426,7 @@ final class LegacyTemplateCompiler {
         String lifecycle = "Initial";
         Element sourceDetails = null;
         if (source != null) {
-            closed(source, OET, Set.of("lifecycle_state", "details", "original_author"), Set.of());
+            closed(source, OET, Set.of("lifecycle_state", "details", "original_author", "other_details"), Set.of());
             lifecycle = scalar(one(source, "lifecycle_state", true));
             sourceDetails = one(source, "details", false);
             if (sourceDetails != null) closed(sourceDetails, OET, Set.of("purpose", "use", "misuse"), Set.of());
@@ -435,6 +448,19 @@ final class LegacyTemplateCompiler {
             }
         } else value(description, "original_author", "openEHR Modelling Assistant").setAttribute("id", "generator");
         value(description, "lifecycle_state", lifecycle);
+        Element other = source == null ? null : one(source, "other_details", false);
+        if (other != null) {
+            closed(other, OET, Set.of("item"), Set.of());
+            Set<String> keys = new HashSet<>();
+            for (Element item : children(other, "item")) {
+                closed(item, OET, Set.of("key", "value"), Set.of());
+                String key = scalar(one(item, "key", true));
+                String entry = scalar(one(item, "value", true));
+                if (key.isBlank() || !keys.add(key)) throw new EngineException("ENGINE_OET_METADATA_INVALID");
+                value(description, "other_details", entry).setAttribute("id", key);
+            }
+            actions.add(Map.of("code", "OET_DESCRIPTION_METADATA_PRESERVED", "location", "/description/other_details", "value", "Source metadata preserved verbatim; source checksum claims are not verified dependency identity."));
+        }
         Element details = add(description, "details");
         LegacyOptWriter.phrase(add(details, "language"), root.model().getOriginalLanguage());
         Element purpose = sourceDetails == null ? null : one(sourceDetails, "purpose", false);
@@ -444,6 +470,22 @@ final class LegacyTemplateCompiler {
             if (value != null) value(details, field, scalar(value));
         }
         actions.add(Map.of("code", "OPT_DESCRIPTION_FOR_INTEROPERABILITY", "location", "/description", "value", "Template language, lifecycle and purpose; source authors preserved when supplied."));
+    }
+    private void integrity(Element template) {
+        Set<String> seen = new HashSet<>();
+        for (Element check : children(template, "integrity_checks")) {
+            closed(check, OET, Set.of("digest"), Set.of("archetype_id", "template_id", "uid"));
+            String type = check.getAttributeNS(XSI, "type");
+            String local = type.contains(":") ? type.substring(type.indexOf(':') + 1) : type;
+            if (!(local.equals("ArchetypeIntegrity") || local.equals("TemplateIntegrity"))) throw new EngineException("ENGINE_OET_INTEGRITY_TYPE_UNSUPPORTED");
+            String identifier = check.getAttribute(local.equals("ArchetypeIntegrity") ? "archetype_id" : "template_id");
+            if (identifier.isBlank() || !seen.add(local + ":" + identifier)) throw new EngineException("ENGINE_OET_INTEGRITY_INVALID");
+            if (local.equals("ArchetypeIntegrity") && !sources.containsKey(identifier)) throw new EngineException("ENGINE_DEPENDENCY_MISSING");
+            Element digest = one(check, "digest", true);
+            closed(digest, OET, Set.of(), Set.of("id"));
+            if (digest.getAttribute("id").isBlank() || digest.getTextContent().isBlank()) throw new EngineException("ENGINE_OET_INTEGRITY_INVALID");
+            actions.add(Map.of("code", "OET_SOURCE_INTEGRITY_UNVERIFIED", "location", "/integrity_checks", "value", identifier + " " + digest.getAttribute("id") + " " + digest.getTextContent()));
+        }
     }
     private static String scalar(Element source) {
         closed(source, OET, Set.of(), Set.of());

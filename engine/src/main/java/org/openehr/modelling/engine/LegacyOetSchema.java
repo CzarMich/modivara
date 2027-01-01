@@ -8,23 +8,28 @@ import javax.xml.validation.SchemaFactory;
 import org.xml.sax.SAXParseException;
 /** Published upstream OET schema, pinned and bundled; no network resolution. */
 final class LegacyOetSchema {
-    private static final Schema SCHEMA = load();
-    private static Schema load() {
+    private static final Schema SCHEMA = load("/oet/CompositionTemplate.xsd");
+    private static final Schema DESIGNER_SCHEMA = load("/oet/DesignerCompositionTemplate.xsd");
+    private static Schema load(String resource) {
         try {
             var factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            try (var input = LegacyOetSchema.class.getResourceAsStream("/oet/CompositionTemplate.xsd")) {
+            try (var input = LegacyOetSchema.class.getResourceAsStream(resource)) {
                 if (input == null) throw new IllegalStateException("Bundled OET schema missing");
                 return factory.newSchema(new StreamSource(input));
             }
         } catch (Exception error) { throw new ExceptionInInitializerError(error); }
     }
-    static void validate(String content) {
+    static boolean validate(String content) {
+        try { validateWith(content, SCHEMA); return false; }
+        catch (EngineException strict) { validateWith(content, DESIGNER_SCHEMA); return true; }
+    }
+    private static void validateWith(String content, Schema schema) {
         SafeXml.parse(content);
         try {
-            var validator = SCHEMA.newValidator();
+            var validator = schema.newValidator();
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
             validator.validate(new StreamSource(new StringReader(content.charAt(0) == 0xfeff ? content.substring(1) : content)));
